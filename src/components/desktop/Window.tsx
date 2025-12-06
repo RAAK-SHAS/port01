@@ -202,7 +202,7 @@ export const Window: React.FC<WindowProps> = ({
           <span className="text-primary">{icon}</span>
           <span className="text-sm font-medium text-foreground">{title}</span>
         </div>
-        <div className="window-controls flex items-center gap-2">
+        <div className="window-controls flex items-center gap-2" onMouseDown={(e) => e.stopPropagation()}>
           <button
             onClick={handleMinimize}
             className="window-control bg-yellow-500 hover:bg-yellow-400 flex items-center justify-center"
