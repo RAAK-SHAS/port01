@@ -42,18 +42,16 @@ export const Window: React.FC<WindowProps> = ({
   const [isClosing, setIsClosing] = useState(false);
   const [isMinimizing, setIsMinimizing] = useState(false);
 
-  if (!window || !window.isOpen) return null;
-
   const isActive = activeWindowId === id;
 
-  const handleMouseDown = (e: React.MouseEvent) => {
+  const handleMouseDown = useCallback((e: React.MouseEvent) => {
     if ((e.target as HTMLElement).closest('.window-controls')) return;
     focusWindow(id);
-  };
+  }, [focusWindow, id]);
 
-  const handleTitleBarMouseDown = (e: React.MouseEvent) => {
+  const handleTitleBarMouseDown = useCallback((e: React.MouseEvent) => {
     if ((e.target as HTMLElement).closest('.window-controls')) return;
-    if (window.isMaximized) return;
+    if (!window || window.isMaximized) return;
     
     setIsDragging(true);
     dragOffset.current = {
@@ -61,11 +59,11 @@ export const Window: React.FC<WindowProps> = ({
       y: e.clientY - window.position.y,
     };
     focusWindow(id);
-  };
+  }, [window, focusWindow, id]);
 
-  const handleResizeMouseDown = (e: React.MouseEvent, direction: string) => {
+  const handleResizeMouseDown = useCallback((e: React.MouseEvent, direction: string) => {
     e.stopPropagation();
-    if (window.isMaximized) return;
+    if (!window || window.isMaximized) return;
     
     setIsResizing(true);
     setResizeDirection(direction);
@@ -78,17 +76,17 @@ export const Window: React.FC<WindowProps> = ({
       posY: window.position.y,
     };
     focusWindow(id);
-  };
+  }, [window, focusWindow, id]);
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
-      if (isDragging) {
+      if (isDragging && window) {
         const newX = Math.max(0, Math.min(e.clientX - dragOffset.current.x, globalThis.innerWidth - 100));
         const newY = Math.max(0, Math.min(e.clientY - dragOffset.current.y, globalThis.innerHeight - 100));
         updateWindowPosition(id, { x: newX, y: newY });
       }
 
-      if (isResizing) {
+      if (isResizing && window) {
         const deltaX = e.clientX - resizeStart.current.x;
         const deltaY = e.clientY - resizeStart.current.y;
 
@@ -138,28 +136,32 @@ export const Window: React.FC<WindowProps> = ({
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseup', handleMouseUp);
     };
-  }, [isDragging, isResizing, resizeDirection, id, minWidth, minHeight, updateWindowPosition, updateWindowSize]);
+  }, [isDragging, isResizing, resizeDirection, id, minWidth, minHeight, updateWindowPosition, updateWindowSize, window]);
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setIsClosing(true);
     setTimeout(() => closeWindow(id), 200);
-  };
+  }, [closeWindow, id]);
 
-  const handleMinimize = () => {
+  const handleMinimize = useCallback(() => {
     setIsMinimizing(true);
     setTimeout(() => {
       minimizeWindow(id);
       setIsMinimizing(false);
     }, 300);
-  };
+  }, [minimizeWindow, id]);
 
-  const handleMaximize = () => {
+  const handleMaximize = useCallback(() => {
+    if (!window) return;
     if (window.isMaximized) {
       restoreWindow(id);
     } else {
       maximizeWindow(id);
     }
-  };
+  }, [window, restoreWindow, maximizeWindow, id]);
+
+  // Early return AFTER all hooks
+  if (!window || !window.isOpen) return null;
 
   const windowStyle = window.isMaximized
     ? {
