@@ -1,0 +1,161 @@
+import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+
+export type WindowId = 'home' | 'projects' | 'skills' | 'contact' | 'about' | 'settings';
+
+export interface WindowState {
+  id: WindowId;
+  isOpen: boolean;
+  isMinimized: boolean;
+  isMaximized: boolean;
+  position: { x: number; y: number };
+  size: { width: number; height: number };
+  zIndex: number;
+}
+
+interface WindowContextType {
+  windows: WindowState[];
+  activeWindowId: WindowId | null;
+  openWindow: (id: WindowId) => void;
+  closeWindow: (id: WindowId) => void;
+  minimizeWindow: (id: WindowId) => void;
+  maximizeWindow: (id: WindowId) => void;
+  restoreWindow: (id: WindowId) => void;
+  focusWindow: (id: WindowId) => void;
+  updateWindowPosition: (id: WindowId, position: { x: number; y: number }) => void;
+  updateWindowSize: (id: WindowId, size: { width: number; height: number }) => void;
+  getWindow: (id: WindowId) => WindowState | undefined;
+  highestZIndex: number;
+}
+
+const defaultWindowConfigs: Record<WindowId, { width: number; height: number }> = {
+  home: { width: 500, height: 400 },
+  projects: { width: 800, height: 600 },
+  skills: { width: 600, height: 500 },
+  contact: { width: 500, height: 550 },
+  about: { width: 700, height: 550 },
+  settings: { width: 450, height: 400 },
+};
+
+const getRandomOffset = () => Math.floor(Math.random() * 100) + 50;
+
+const createInitialWindows = (): WindowState[] => {
+  return (Object.keys(defaultWindowConfigs) as WindowId[]).map((id, index) => ({
+    id,
+    isOpen: false,
+    isMinimized: false,
+    isMaximized: false,
+    position: { 
+      x: 100 + getRandomOffset() + (index * 30), 
+      y: 50 + getRandomOffset() + (index * 20) 
+    },
+    size: defaultWindowConfigs[id],
+    zIndex: 10 + index,
+  }));
+};
+
+const WindowContext = createContext<WindowContextType | undefined>(undefined);
+
+export const WindowProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const [windows, setWindows] = useState<WindowState[]>(createInitialWindows());
+  const [activeWindowId, setActiveWindowId] = useState<WindowId | null>(null);
+  const [highestZIndex, setHighestZIndex] = useState(100);
+
+  const getWindow = useCallback((id: WindowId) => {
+    return windows.find(w => w.id === id);
+  }, [windows]);
+
+  const focusWindow = useCallback((id: WindowId) => {
+    const newZIndex = highestZIndex + 1;
+    setHighestZIndex(newZIndex);
+    setActiveWindowId(id);
+    setWindows(prev => prev.map(w => 
+      w.id === id ? { ...w, zIndex: newZIndex } : w
+    ));
+  }, [highestZIndex]);
+
+  const openWindow = useCallback((id: WindowId) => {
+    const newZIndex = highestZIndex + 1;
+    setHighestZIndex(newZIndex);
+    setActiveWindowId(id);
+    setWindows(prev => prev.map(w => 
+      w.id === id ? { ...w, isOpen: true, isMinimized: false, zIndex: newZIndex } : w
+    ));
+  }, [highestZIndex]);
+
+  const closeWindow = useCallback((id: WindowId) => {
+    setWindows(prev => prev.map(w => 
+      w.id === id ? { ...w, isOpen: false, isMinimized: false, isMaximized: false } : w
+    ));
+    if (activeWindowId === id) {
+      const openWindows = windows.filter(w => w.isOpen && w.id !== id && !w.isMinimized);
+      const topWindow = openWindows.sort((a, b) => b.zIndex - a.zIndex)[0];
+      setActiveWindowId(topWindow?.id || null);
+    }
+  }, [activeWindowId, windows]);
+
+  const minimizeWindow = useCallback((id: WindowId) => {
+    setWindows(prev => prev.map(w => 
+      w.id === id ? { ...w, isMinimized: true } : w
+    ));
+    if (activeWindowId === id) {
+      const openWindows = windows.filter(w => w.isOpen && w.id !== id && !w.isMinimized);
+      const topWindow = openWindows.sort((a, b) => b.zIndex - a.zIndex)[0];
+      setActiveWindowId(topWindow?.id || null);
+    }
+  }, [activeWindowId, windows]);
+
+  const maximizeWindow = useCallback((id: WindowId) => {
+    setWindows(prev => prev.map(w => 
+      w.id === id ? { ...w, isMaximized: true } : w
+    ));
+    focusWindow(id);
+  }, [focusWindow]);
+
+  const restoreWindow = useCallback((id: WindowId) => {
+    const newZIndex = highestZIndex + 1;
+    setHighestZIndex(newZIndex);
+    setActiveWindowId(id);
+    setWindows(prev => prev.map(w => 
+      w.id === id ? { ...w, isMinimized: false, isMaximized: false, zIndex: newZIndex } : w
+    ));
+  }, [highestZIndex]);
+
+  const updateWindowPosition = useCallback((id: WindowId, position: { x: number; y: number }) => {
+    setWindows(prev => prev.map(w => 
+      w.id === id ? { ...w, position } : w
+    ));
+  }, []);
+
+  const updateWindowSize = useCallback((id: WindowId, size: { width: number; height: number }) => {
+    setWindows(prev => prev.map(w => 
+      w.id === id ? { ...w, size } : w
+    ));
+  }, []);
+
+  return (
+    <WindowContext.Provider value={{
+      windows,
+      activeWindowId,
+      openWindow,
+      closeWindow,
+      minimizeWindow,
+      maximizeWindow,
+      restoreWindow,
+      focusWindow,
+      updateWindowPosition,
+      updateWindowSize,
+      getWindow,
+      highestZIndex,
+    }}>
+      {children}
+    </WindowContext.Provider>
+  );
+};
+
+export const useWindows = () => {
+  const context = useContext(WindowContext);
+  if (!context) {
+    throw new Error('useWindows must be used within a WindowProvider');
+  }
+  return context;
+};
