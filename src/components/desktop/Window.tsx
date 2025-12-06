@@ -45,7 +45,13 @@ export const Window: React.FC<WindowProps> = ({
   const isActive = activeWindowId === id;
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    if ((e.target as HTMLElement).closest('.window-controls')) return;
+    // Don't focus if clicking on window controls or buttons/interactive elements
+    const target = e.target as HTMLElement;
+    if (target.closest('.window-controls') || 
+        target.closest('button') || 
+        target.closest('a') || 
+        target.closest('input') ||
+        target.closest('textarea')) return;
     focusWindow(id);
   }, [focusWindow, id]);
 
@@ -233,39 +239,41 @@ export const Window: React.FC<WindowProps> = ({
         {children}
       </div>
 
-      {/* Resize Handles */}
+      {/* Resize Handles - Made larger for easier grabbing */}
       {!window.isMaximized && (
         <>
+          {/* Corner handles */}
           <div
-            className="absolute top-0 left-0 w-2 h-2 cursor-nw-resize"
+            className="absolute top-0 left-0 w-4 h-4 cursor-nw-resize z-10"
             onMouseDown={(e) => handleResizeMouseDown(e, 'nw')}
           />
           <div
-            className="absolute top-0 right-0 w-2 h-2 cursor-ne-resize"
+            className="absolute top-0 right-0 w-4 h-4 cursor-ne-resize z-10"
             onMouseDown={(e) => handleResizeMouseDown(e, 'ne')}
           />
           <div
-            className="absolute bottom-0 left-0 w-2 h-2 cursor-sw-resize"
+            className="absolute bottom-0 left-0 w-4 h-4 cursor-sw-resize z-10"
             onMouseDown={(e) => handleResizeMouseDown(e, 'sw')}
           />
           <div
-            className="absolute bottom-0 right-0 w-2 h-2 cursor-se-resize"
+            className="absolute bottom-0 right-0 w-4 h-4 cursor-se-resize z-10"
             onMouseDown={(e) => handleResizeMouseDown(e, 'se')}
           />
+          {/* Edge handles */}
           <div
-            className="absolute top-0 left-2 right-2 h-1 cursor-n-resize"
+            className="absolute top-0 left-4 right-4 h-2 cursor-n-resize"
             onMouseDown={(e) => handleResizeMouseDown(e, 'n')}
           />
           <div
-            className="absolute bottom-0 left-2 right-2 h-1 cursor-s-resize"
+            className="absolute bottom-0 left-4 right-4 h-2 cursor-s-resize"
             onMouseDown={(e) => handleResizeMouseDown(e, 's')}
           />
           <div
-            className="absolute left-0 top-2 bottom-2 w-1 cursor-w-resize"
+            className="absolute left-0 top-4 bottom-4 w-2 cursor-w-resize"
             onMouseDown={(e) => handleResizeMouseDown(e, 'w')}
           />
           <div
-            className="absolute right-0 top-2 bottom-2 w-1 cursor-e-resize"
+            className="absolute right-0 top-4 bottom-4 w-2 cursor-e-resize"
             onMouseDown={(e) => handleResizeMouseDown(e, 'e')}
           />
         </>
