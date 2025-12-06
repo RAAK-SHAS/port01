@@ -59,14 +59,20 @@ export const HomeWindow: React.FC = () => {
           <Button
             variant="default"
             className="gap-2"
-            onClick={() => openWindow('projects')}
+            onClick={(e) => {
+              e.stopPropagation();
+              openWindow('projects');
+            }}
           >
             View Projects
             <ArrowRight className="w-4 h-4" />
           </Button>
           <Button
             variant="outline"
-            onClick={() => openWindow('contact')}
+            onClick={(e) => {
+              e.stopPropagation();
+              openWindow('contact');
+            }}
           >
             Get in Touch
           </Button>
