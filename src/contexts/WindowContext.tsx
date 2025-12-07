@@ -65,21 +65,29 @@ export const WindowProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   }, [windows]);
 
   const focusWindow = useCallback((id: WindowId) => {
-    const newZIndex = highestZIndex + 1;
-    setHighestZIndex(newZIndex);
-    setActiveWindowId(id);
-    setWindows(prev => prev.map(w => 
-      w.id === id ? { ...w, zIndex: newZIndex } : w
-    ));
+    // Use functional update to avoid stale state
+    setWindows(prev => {
+      const currentWindow = prev.find(w => w.id === id);
+      if (!currentWindow || !currentWindow.isOpen) return prev;
+      
+      const newZIndex = highestZIndex + 1;
+      setHighestZIndex(newZIndex);
+      setActiveWindowId(id);
+      return prev.map(w => 
+        w.id === id ? { ...w, zIndex: newZIndex } : w
+      );
+    });
   }, [highestZIndex]);
 
   const openWindow = useCallback((id: WindowId) => {
-    const newZIndex = highestZIndex + 1;
-    setHighestZIndex(newZIndex);
-    setActiveWindowId(id);
-    setWindows(prev => prev.map(w => 
-      w.id === id ? { ...w, isOpen: true, isMinimized: false, zIndex: newZIndex } : w
-    ));
+    setWindows(prev => {
+      const newZIndex = highestZIndex + 1;
+      setHighestZIndex(newZIndex);
+      setActiveWindowId(id);
+      return prev.map(w => 
+        w.id === id ? { ...w, isOpen: true, isMinimized: false, zIndex: newZIndex } : w
+      );
+    });
   }, [highestZIndex]);
 
   const closeWindow = useCallback((id: WindowId) => {

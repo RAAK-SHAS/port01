@@ -44,16 +44,21 @@ export const Window: React.FC<WindowProps> = ({
 
   const isActive = activeWindowId === id;
 
+  const handleWindowFocus = useCallback(() => {
+    if (activeWindowId !== id) {
+      focusWindow(id);
+    }
+  }, [focusWindow, id, activeWindowId]);
+
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    // Don't focus if clicking on window controls or buttons/interactive elements
+    // Don't focus if clicking on window controls
     const target = e.target as HTMLElement;
-    if (target.closest('.window-controls') || 
-        target.closest('button') || 
-        target.closest('a') || 
-        target.closest('input') ||
-        target.closest('textarea')) return;
-    focusWindow(id);
-  }, [focusWindow, id]);
+    if (target.closest('.window-controls')) return;
+    
+    // Only focus on mousedown of the window container itself or title bar
+    // This prevents focus stealing when clicking interactive elements
+    handleWindowFocus();
+  }, [handleWindowFocus]);
 
   const handleTitleBarMouseDown = useCallback((e: React.MouseEvent) => {
     if ((e.target as HTMLElement).closest('.window-controls')) return;
@@ -234,8 +239,11 @@ export const Window: React.FC<WindowProps> = ({
         </div>
       </div>
 
-      {/* Content */}
-      <div className="flex-1 overflow-auto scrollbar-thin p-4">
+      {/* Content - Stop propagation to prevent focus stealing when clicking buttons inside */}
+      <div 
+        className="flex-1 overflow-auto scrollbar-thin p-4"
+        onMouseDown={(e) => e.stopPropagation()}
+      >
         {children}
       </div>
 
