@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useCallback, ReactNode, useRef } from 'react';
 
 export type WindowId = 'home' | 'projects' | 'skills' | 'contact' | 'about' | 'settings';
 
@@ -58,6 +58,8 @@ const WindowContext = createContext<WindowContextType | undefined>(undefined);
 export const WindowProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [windows, setWindows] = useState<WindowState[]>(createInitialWindows());
   const [activeWindowId, setActiveWindowId] = useState<WindowId | null>(null);
+  // Use ref for zIndex to prevent callback recreation
+  const zIndexRef = useRef(100);
   const [highestZIndex, setHighestZIndex] = useState(100);
 
   const getWindow = useCallback((id: WindowId) => {
@@ -65,30 +67,31 @@ export const WindowProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   }, [windows]);
 
   const focusWindow = useCallback((id: WindowId) => {
-    // Use functional update to avoid stale state
     setWindows(prev => {
       const currentWindow = prev.find(w => w.id === id);
       if (!currentWindow || !currentWindow.isOpen) return prev;
       
-      const newZIndex = highestZIndex + 1;
+      zIndexRef.current += 1;
+      const newZIndex = zIndexRef.current;
       setHighestZIndex(newZIndex);
       setActiveWindowId(id);
       return prev.map(w => 
         w.id === id ? { ...w, zIndex: newZIndex } : w
       );
     });
-  }, [highestZIndex]);
+  }, []); // No dependencies - uses ref
 
   const openWindow = useCallback((id: WindowId) => {
     setWindows(prev => {
-      const newZIndex = highestZIndex + 1;
+      zIndexRef.current += 1;
+      const newZIndex = zIndexRef.current;
       setHighestZIndex(newZIndex);
       setActiveWindowId(id);
       return prev.map(w => 
         w.id === id ? { ...w, isOpen: true, isMinimized: false, zIndex: newZIndex } : w
       );
     });
-  }, [highestZIndex]);
+  }, []); // No dependencies - uses ref
 
   const closeWindow = useCallback((id: WindowId) => {
     setWindows(prev => prev.map(w => 
@@ -120,13 +123,14 @@ export const WindowProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   }, [focusWindow]);
 
   const restoreWindow = useCallback((id: WindowId) => {
-    const newZIndex = highestZIndex + 1;
+    zIndexRef.current += 1;
+    const newZIndex = zIndexRef.current;
     setHighestZIndex(newZIndex);
     setActiveWindowId(id);
     setWindows(prev => prev.map(w => 
       w.id === id ? { ...w, isMinimized: false, isMaximized: false, zIndex: newZIndex } : w
     ));
-  }, [highestZIndex]);
+  }, []); // No dependencies - uses ref
 
   const updateWindowPosition = useCallback((id: WindowId, position: { x: number; y: number }) => {
     setWindows(prev => prev.map(w => 
