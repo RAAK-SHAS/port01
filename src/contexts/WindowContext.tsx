@@ -94,26 +94,30 @@ export const WindowProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   }, []); // No dependencies - uses ref
 
   const closeWindow = useCallback((id: WindowId) => {
-    setWindows(prev => prev.map(w => 
-      w.id === id ? { ...w, isOpen: false, isMinimized: false, isMaximized: false } : w
-    ));
-    if (activeWindowId === id) {
-      const openWindows = windows.filter(w => w.isOpen && w.id !== id && !w.isMinimized);
+    setWindows(prev => {
+      const updated = prev.map(w => 
+        w.id === id ? { ...w, isOpen: false, isMinimized: false, isMaximized: false } : w
+      );
+      // Find next window to focus
+      const openWindows = updated.filter(w => w.isOpen && !w.isMinimized);
       const topWindow = openWindows.sort((a, b) => b.zIndex - a.zIndex)[0];
       setActiveWindowId(topWindow?.id || null);
-    }
-  }, [activeWindowId, windows]);
+      return updated;
+    });
+  }, []);
 
   const minimizeWindow = useCallback((id: WindowId) => {
-    setWindows(prev => prev.map(w => 
-      w.id === id ? { ...w, isMinimized: true } : w
-    ));
-    if (activeWindowId === id) {
-      const openWindows = windows.filter(w => w.isOpen && w.id !== id && !w.isMinimized);
+    setWindows(prev => {
+      const updated = prev.map(w => 
+        w.id === id ? { ...w, isMinimized: true } : w
+      );
+      // Find next window to focus
+      const openWindows = updated.filter(w => w.isOpen && !w.isMinimized);
       const topWindow = openWindows.sort((a, b) => b.zIndex - a.zIndex)[0];
       setActiveWindowId(topWindow?.id || null);
-    }
-  }, [activeWindowId, windows]);
+      return updated;
+    });
+  }, []);
 
   const maximizeWindow = useCallback((id: WindowId) => {
     setWindows(prev => prev.map(w => 
