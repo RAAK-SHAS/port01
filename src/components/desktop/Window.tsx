@@ -42,6 +42,14 @@ export const Window: React.FC<WindowProps> = ({
   const [isClosing, setIsClosing] = useState(false);
   const [isMinimizing, setIsMinimizing] = useState(false);
 
+  // Reset animation states when window opens
+  useEffect(() => {
+    if (window?.isOpen) {
+      setIsClosing(false);
+      setIsMinimizing(false);
+    }
+  }, [window?.isOpen]);
+
   const isActive = activeWindowId === id;
 
   const handleWindowFocus = useCallback(() => {
