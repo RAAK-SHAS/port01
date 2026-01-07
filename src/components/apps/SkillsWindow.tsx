@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Code2, Palette, Database, Cloud, Smartphone, Terminal } from 'lucide-react';
+import { Code2, Palette, Database, Cloud, Terminal, Layers } from 'lucide-react';
 import { Window } from '../desktop/Window';
 import { cn } from '@/lib/utils';
 
@@ -14,6 +14,7 @@ interface SkillCategory {
   name: string;
   icon: React.ReactNode;
   skills: Skill[];
+  gradient: string;
 }
 
 const skillCategories: SkillCategory[] = [
@@ -21,6 +22,7 @@ const skillCategories: SkillCategory[] = [
     id: 'frontend',
     name: 'Frontend',
     icon: <Palette className="w-5 h-5" />,
+    gradient: 'from-cyan-500 to-blue-500',
     skills: [
       { name: 'React/Next.js', level: 95 },
       { name: 'TypeScript', level: 90 },
@@ -32,6 +34,7 @@ const skillCategories: SkillCategory[] = [
     id: 'backend',
     name: 'Backend',
     icon: <Terminal className="w-5 h-5" />,
+    gradient: 'from-violet-500 to-purple-500',
     skills: [
       { name: 'Node.js', level: 88 },
       { name: 'Python', level: 82 },
@@ -43,6 +46,7 @@ const skillCategories: SkillCategory[] = [
     id: 'database',
     name: 'Database',
     icon: <Database className="w-5 h-5" />,
+    gradient: 'from-emerald-500 to-teal-500',
     skills: [
       { name: 'PostgreSQL', level: 85 },
       { name: 'MongoDB', level: 82 },
@@ -54,6 +58,7 @@ const skillCategories: SkillCategory[] = [
     id: 'cloud',
     name: 'Cloud & DevOps',
     icon: <Cloud className="w-5 h-5" />,
+    gradient: 'from-orange-500 to-amber-500',
     skills: [
       { name: 'AWS', level: 78 },
       { name: 'Docker', level: 82 },
@@ -63,27 +68,32 @@ const skillCategories: SkillCategory[] = [
   },
 ];
 
-const SkillBar: React.FC<{ skill: Skill; delay: number }> = ({ skill, delay }) => {
+const SkillBar: React.FC<{ skill: Skill; delay: number; gradient: string }> = ({ skill, delay, gradient }) => {
   const [width, setWidth] = useState(0);
+  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => {
+      setIsVisible(true);
       setWidth(skill.level);
     }, delay);
     return () => clearTimeout(timer);
   }, [skill.level, delay]);
 
   return (
-    <div className="space-y-1">
-      <div className="flex justify-between text-xs">
-        <span className="text-foreground">{skill.name}</span>
-        <span className="text-primary font-medium">{skill.level}%</span>
+    <div className={cn('space-y-2 transition-all duration-500', isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4')}>
+      <div className="flex justify-between text-sm">
+        <span className="text-foreground font-medium">{skill.name}</span>
+        <span className="text-primary font-bold font-mono">{skill.level}%</span>
       </div>
-      <div className="skill-bar">
+      <div className="h-3 rounded-full overflow-hidden bg-secondary/50">
         <div
-          className="skill-bar-fill"
+          className={cn('h-full rounded-full transition-all duration-1000 ease-out relative overflow-hidden bg-gradient-to-r', gradient)}
           style={{ width: `${width}%` }}
-        />
+        >
+          {/* Shimmer effect */}
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full animate-shimmer" />
+        </div>
       </div>
     </div>
   );
@@ -104,10 +114,10 @@ export const SkillsWindow: React.FC = () => {
               key={category.id}
               onClick={() => setActiveCategory(category.id)}
               className={cn(
-                'flex items-center gap-2 px-4 py-2 rounded-lg text-sm transition-all duration-200',
+                'flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300',
                 activeCategory === category.id
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground'
+                  ? cn('bg-gradient-to-r text-white shadow-lg', category.gradient)
+                  : 'bg-secondary/30 text-muted-foreground hover:bg-secondary/50 hover:text-foreground'
               )}
             >
               {category.icon}
@@ -118,27 +128,40 @@ export const SkillsWindow: React.FC = () => {
 
         {/* Skills List */}
         {currentCategory && (
-          <div className="space-y-4 animate-fade-in" key={currentCategory.id}>
-            <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
-              {currentCategory.icon}
-              {currentCategory.name} Skills
-            </h3>
+          <div className="space-y-5" key={currentCategory.id}>
+            <div className="flex items-center gap-3">
+              <div className={cn('p-2 rounded-lg bg-gradient-to-r', currentCategory.gradient)}>
+                {currentCategory.icon}
+              </div>
+              <h3 className="text-xl font-bold text-foreground font-display">
+                {currentCategory.name} Skills
+              </h3>
+            </div>
             <div className="space-y-4">
               {currentCategory.skills.map((skill, index) => (
-                <SkillBar key={skill.name} skill={skill} delay={index * 100} />
+                <SkillBar 
+                  key={skill.name} 
+                  skill={skill} 
+                  delay={index * 150} 
+                  gradient={currentCategory.gradient}
+                />
               ))}
             </div>
           </div>
         )}
 
         {/* Tech Stack Icons */}
-        <div className="pt-4 border-t border-border/30">
-          <h4 className="text-sm font-medium text-muted-foreground mb-3">Other Technologies</h4>
+        <div className="pt-5 border-t border-border/20">
+          <h4 className="text-sm font-medium text-muted-foreground mb-4 flex items-center gap-2">
+            <Layers className="w-4 h-4" />
+            Other Technologies
+          </h4>
           <div className="flex flex-wrap gap-2">
-            {['Git', 'Linux', 'Figma', 'REST APIs', 'WebSockets', 'Jest', 'Cypress', 'Storybook'].map((tech) => (
+            {['Git', 'Linux', 'Figma', 'REST APIs', 'WebSockets', 'Jest', 'Cypress', 'Storybook'].map((tech, index) => (
               <span
                 key={tech}
-                className="px-3 py-1.5 rounded-lg bg-secondary/50 text-xs text-foreground hover:bg-primary/20 hover:text-primary transition-colors cursor-default"
+                className="px-3 py-2 rounded-xl bg-secondary/30 text-sm text-foreground hover:bg-primary/20 hover:text-primary transition-all duration-300 cursor-default border border-transparent hover:border-primary/20 animate-fade-in-up"
+                style={{ animationDelay: `${index * 50}ms` }}
               >
                 {tech}
               </span>
@@ -148,18 +171,22 @@ export const SkillsWindow: React.FC = () => {
 
         {/* Stats */}
         <div className="grid grid-cols-3 gap-4 pt-4">
-          <div className="text-center p-3 rounded-lg bg-secondary/30">
-            <div className="text-2xl font-bold text-primary">5+</div>
-            <div className="text-xs text-muted-foreground">Years Experience</div>
-          </div>
-          <div className="text-center p-3 rounded-lg bg-secondary/30">
-            <div className="text-2xl font-bold text-primary">50+</div>
-            <div className="text-xs text-muted-foreground">Projects Completed</div>
-          </div>
-          <div className="text-center p-3 rounded-lg bg-secondary/30">
-            <div className="text-2xl font-bold text-primary">20+</div>
-            <div className="text-xs text-muted-foreground">Happy Clients</div>
-          </div>
+          {[
+            { value: '5+', label: 'Years Experience', gradient: 'from-cyan-500 to-blue-500' },
+            { value: '50+', label: 'Projects Completed', gradient: 'from-violet-500 to-purple-500' },
+            { value: '20+', label: 'Happy Clients', gradient: 'from-emerald-500 to-teal-500' },
+          ].map((stat, index) => (
+            <div 
+              key={stat.label} 
+              className="text-center p-4 rounded-2xl bg-secondary/20 border border-border/20 card-hover animate-scale-in-bounce"
+              style={{ animationDelay: `${index * 100}ms` }}
+            >
+              <div className={cn('text-3xl font-bold bg-gradient-to-r bg-clip-text text-transparent font-display', stat.gradient)}>
+                {stat.value}
+              </div>
+              <div className="text-xs text-muted-foreground mt-1">{stat.label}</div>
+            </div>
+          ))}
         </div>
       </div>
     </Window>

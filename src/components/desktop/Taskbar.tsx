@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Home, FolderOpen, Code2, Mail, User, Settings, Sun, Moon } from 'lucide-react';
+import { Home, FolderOpen, Code2, Mail, User, Settings, Sun, Moon, Zap } from 'lucide-react';
 import { useWindows, WindowId } from '@/contexts/WindowContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { cn } from '@/lib/utils';
@@ -51,21 +51,21 @@ export const Taskbar: React.FC = () => {
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 h-14 glass-strong border-t border-border/30 flex items-center justify-between px-4 z-[9999]">
-      {/* Left Section - Start Button */}
-      <div className="flex items-center gap-2">
+    <div className="fixed bottom-0 left-0 right-0 h-14 glass-strong border-t border-border/20 flex items-center justify-between px-4 z-[9999]">
+      {/* Left Section - Logo Button */}
+      <div className="flex items-center gap-3">
         <button
           onClick={() => handleAppClick('home')}
-          className="p-2 rounded-lg hover:bg-secondary/50 transition-colors group"
+          className="p-2 rounded-xl hover:bg-secondary/50 transition-all duration-300 group"
         >
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center group-hover:scale-105 transition-transform">
-            <span className="text-primary-foreground font-bold text-sm">P</span>
+          <div className="w-9 h-9 rounded-xl bg-gradient-primary flex items-center justify-center group-hover:scale-110 group-hover:shadow-glow transition-all duration-300">
+            <Zap className="w-5 h-5 text-primary-foreground" />
           </div>
         </button>
       </div>
 
       {/* Center Section - App Icons */}
-      <div className="flex items-center gap-1 bg-secondary/30 rounded-xl px-2 py-1">
+      <div className="flex items-center gap-1 glass rounded-2xl px-2 py-1.5">
         {apps.map((app) => {
           const window = windows.find(w => w.id === app.id);
           const isOpen = window?.isOpen && !window?.isMinimized;
@@ -77,18 +77,18 @@ export const Taskbar: React.FC = () => {
               onClick={() => handleAppClick(app.id)}
               className={cn(
                 'taskbar-icon group relative',
-                isOpen && 'active bg-secondary/50'
+                isOpen && 'active bg-secondary/40'
               )}
               title={app.label}
             >
               <span className={cn(
-                'transition-colors',
-                isOpen ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'
+                'transition-all duration-300',
+                isOpen ? 'text-primary icon-glow scale-110' : 'text-muted-foreground group-hover:text-foreground group-hover:scale-110'
               )}>
                 {app.icon}
               </span>
               {isMinimized && (
-                <div className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-5 h-0.5 rounded-full bg-muted-foreground" />
+                <div className="absolute bottom-1 left-1/2 -translate-x-1/2 w-5 h-0.5 rounded-full bg-muted-foreground/50" />
               )}
             </button>
           );
@@ -96,17 +96,21 @@ export const Taskbar: React.FC = () => {
       </div>
 
       {/* Right Section - System Tray */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-4">
         <button
           onClick={toggleTheme}
-          className="p-2 rounded-lg hover:bg-secondary/50 transition-colors text-muted-foreground hover:text-foreground"
+          className="p-2.5 rounded-xl hover:bg-secondary/50 transition-all duration-300 text-muted-foreground hover:text-foreground group"
         >
-          {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          {theme === 'dark' ? (
+            <Sun className="w-4 h-4 group-hover:text-amber-400 transition-colors" />
+          ) : (
+            <Moon className="w-4 h-4 group-hover:text-primary transition-colors" />
+          )}
         </button>
         
-        <div className="flex flex-col items-end text-xs text-muted-foreground">
-          <span>{formatTime(currentTime)}</span>
-          <span>{formatDate(currentTime)}</span>
+        <div className="flex flex-col items-end text-xs font-medium">
+          <span className="text-foreground">{formatTime(currentTime)}</span>
+          <span className="text-muted-foreground text-[10px]">{formatDate(currentTime)}</span>
         </div>
       </div>
     </div>

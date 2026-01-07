@@ -159,7 +159,7 @@ export const Window: React.FC<WindowProps> = ({
 
   const handleClose = useCallback(() => {
     setIsClosing(true);
-    setTimeout(() => closeWindow(id), 200);
+    setTimeout(() => closeWindow(id), 250);
   }, [closeWindow, id]);
 
   const handleMinimize = useCallback(() => {
@@ -167,7 +167,7 @@ export const Window: React.FC<WindowProps> = ({
     setTimeout(() => {
       minimizeWindow(id);
       setIsMinimizing(false);
-    }, 300);
+    }, 400);
   }, [minimizeWindow, id]);
 
   const handleMaximize = useCallback(() => {
@@ -202,8 +202,8 @@ export const Window: React.FC<WindowProps> = ({
     <div
       ref={windowRef}
       className={cn(
-        'fixed glass-strong rounded-xl overflow-hidden window-glow flex flex-col',
-        isActive ? 'ring-1 ring-primary/30' : '',
+        'fixed glass-premium rounded-2xl overflow-hidden flex flex-col transition-shadow duration-300',
+        isActive ? 'window-glow-active ring-1 ring-primary/20' : 'window-glow',
         isClosing && 'animate-window-close',
         isMinimizing && 'animate-window-minimize',
         !isClosing && !isMinimizing && !window.isMinimized && 'animate-window-open'
@@ -217,39 +217,39 @@ export const Window: React.FC<WindowProps> = ({
         onMouseDown={handleTitleBarMouseDown}
         onDoubleClick={handleMaximize}
       >
-        <div className="flex items-center gap-2">
-          <span className="text-primary">{icon}</span>
-          <span className="text-sm font-medium text-foreground">{title}</span>
+        <div className="flex items-center gap-3">
+          <span className="text-primary icon-glow">{icon}</span>
+          <span className="text-sm font-medium text-foreground font-display">{title}</span>
         </div>
-        <div className="window-controls flex items-center gap-2" onMouseDown={(e) => e.stopPropagation()}>
+        <div className="window-controls flex items-center gap-2.5" onMouseDown={(e) => e.stopPropagation()}>
           <button
             onClick={handleMinimize}
-            className="window-control bg-yellow-500 hover:bg-yellow-400 flex items-center justify-center"
+            className="window-control bg-amber-500 hover:bg-amber-400 flex items-center justify-center group"
           >
-            <Minus className="w-2 h-2 text-yellow-900 opacity-0 hover:opacity-100" />
+            <Minus className="w-2 h-2 text-amber-900 opacity-0 group-hover:opacity-100 transition-opacity" />
           </button>
           <button
             onClick={handleMaximize}
-            className="window-control bg-green-500 hover:bg-green-400 flex items-center justify-center"
+            className="window-control bg-emerald-500 hover:bg-emerald-400 flex items-center justify-center group"
           >
             {window.isMaximized ? (
-              <Copy className="w-2 h-2 text-green-900 opacity-0 hover:opacity-100" />
+              <Copy className="w-2 h-2 text-emerald-900 opacity-0 group-hover:opacity-100 transition-opacity" />
             ) : (
-              <Square className="w-2 h-2 text-green-900 opacity-0 hover:opacity-100" />
+              <Square className="w-2 h-2 text-emerald-900 opacity-0 group-hover:opacity-100 transition-opacity" />
             )}
           </button>
           <button
             onClick={handleClose}
-            className="window-control bg-red-500 hover:bg-red-400 flex items-center justify-center"
+            className="window-control bg-rose-500 hover:bg-rose-400 flex items-center justify-center group"
           >
-            <X className="w-2 h-2 text-red-900 opacity-0 hover:opacity-100" />
+            <X className="w-2 h-2 text-rose-900 opacity-0 group-hover:opacity-100 transition-opacity" />
           </button>
         </div>
       </div>
 
       {/* Content - Stop propagation to prevent focus stealing when clicking buttons inside */}
       <div 
-        className="flex-1 overflow-auto scrollbar-thin p-4"
+        className="flex-1 overflow-auto scrollbar-thin p-5"
         onMouseDown={(e) => e.stopPropagation()}
       >
         {children}
@@ -260,36 +260,36 @@ export const Window: React.FC<WindowProps> = ({
         <>
           {/* Corner handles */}
           <div
-            className="absolute top-0 left-0 w-4 h-4 cursor-nw-resize z-10"
+            className="absolute top-0 left-0 w-5 h-5 cursor-nw-resize z-10"
             onMouseDown={(e) => handleResizeMouseDown(e, 'nw')}
           />
           <div
-            className="absolute top-0 right-0 w-4 h-4 cursor-ne-resize z-10"
+            className="absolute top-0 right-0 w-5 h-5 cursor-ne-resize z-10"
             onMouseDown={(e) => handleResizeMouseDown(e, 'ne')}
           />
           <div
-            className="absolute bottom-0 left-0 w-4 h-4 cursor-sw-resize z-10"
+            className="absolute bottom-0 left-0 w-5 h-5 cursor-sw-resize z-10"
             onMouseDown={(e) => handleResizeMouseDown(e, 'sw')}
           />
           <div
-            className="absolute bottom-0 right-0 w-4 h-4 cursor-se-resize z-10"
+            className="absolute bottom-0 right-0 w-5 h-5 cursor-se-resize z-10"
             onMouseDown={(e) => handleResizeMouseDown(e, 'se')}
           />
           {/* Edge handles */}
           <div
-            className="absolute top-0 left-4 right-4 h-2 cursor-n-resize"
+            className="absolute top-0 left-5 right-5 h-2 cursor-n-resize"
             onMouseDown={(e) => handleResizeMouseDown(e, 'n')}
           />
           <div
-            className="absolute bottom-0 left-4 right-4 h-2 cursor-s-resize"
+            className="absolute bottom-0 left-5 right-5 h-2 cursor-s-resize"
             onMouseDown={(e) => handleResizeMouseDown(e, 's')}
           />
           <div
-            className="absolute left-0 top-4 bottom-4 w-2 cursor-w-resize"
+            className="absolute left-0 top-5 bottom-5 w-2 cursor-w-resize"
             onMouseDown={(e) => handleResizeMouseDown(e, 'w')}
           />
           <div
-            className="absolute right-0 top-4 bottom-4 w-2 cursor-e-resize"
+            className="absolute right-0 top-5 bottom-5 w-2 cursor-e-resize"
             onMouseDown={(e) => handleResizeMouseDown(e, 'e')}
           />
         </>
