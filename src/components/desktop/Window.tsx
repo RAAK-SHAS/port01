@@ -37,6 +37,7 @@ export const Window: React.FC<WindowProps> = ({
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
   const [resizeDirection, setResizeDirection] = useState<string>('');
+  const [showSnapPreview, setShowSnapPreview] = useState(false);
   const dragOffset = useRef({ x: 0, y: 0 });
   const resizeStart = useRef({ x: 0, y: 0, width: 0, height: 0, posX: 0, posY: 0 });
   const [isClosing, setIsClosing] = useState(false);
@@ -98,11 +99,20 @@ export const Window: React.FC<WindowProps> = ({
   }, [window, focusWindow, id]);
 
   useEffect(() => {
+    const SNAP_THRESHOLD = 20; // pixels from top to trigger snap preview
+
     const handleMouseMove = (e: MouseEvent) => {
       if (isDragging && window) {
         const newX = Math.max(0, Math.min(e.clientX - dragOffset.current.x, globalThis.innerWidth - 100));
         const newY = Math.max(0, Math.min(e.clientY - dragOffset.current.y, globalThis.innerHeight - 100));
         updateWindowPosition(id, { x: newX, y: newY });
+
+        // Show snap preview when near top edge
+        if (e.clientY <= SNAP_THRESHOLD) {
+          setShowSnapPreview(true);
+        } else {
+          setShowSnapPreview(false);
+        }
       }
 
       if (isResizing && window) {
@@ -140,10 +150,16 @@ export const Window: React.FC<WindowProps> = ({
       }
     };
 
-    const handleMouseUp = () => {
+    const handleMouseUp = (e: MouseEvent) => {
+      // Snap to maximize if released near top edge while dragging
+      if (isDragging && e.clientY <= SNAP_THRESHOLD && !window?.isMaximized) {
+        maximizeWindow(id);
+      }
+      
       setIsDragging(false);
       setIsResizing(false);
       setResizeDirection('');
+      setShowSnapPreview(false);
     };
 
     if (isDragging || isResizing) {
@@ -155,7 +171,7 @@ export const Window: React.FC<WindowProps> = ({
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseup', handleMouseUp);
     };
-  }, [isDragging, isResizing, resizeDirection, id, minWidth, minHeight, updateWindowPosition, updateWindowSize, window]);
+  }, [isDragging, isResizing, resizeDirection, id, minWidth, minHeight, updateWindowPosition, updateWindowSize, window, maximizeWindow]);
 
   const handleClose = useCallback(() => {
     setIsClosing(true);
@@ -199,18 +215,27 @@ export const Window: React.FC<WindowProps> = ({
       };
 
   return (
-    <div
-      ref={windowRef}
-      className={cn(
-        'fixed glass-premium rounded-2xl overflow-hidden flex flex-col transition-shadow duration-300',
-        isActive ? 'window-glow-active ring-1 ring-primary/20' : 'window-glow',
-        isClosing && 'animate-window-close',
-        isMinimizing && 'animate-window-minimize',
-        !isClosing && !isMinimizing && !window.isMinimized && 'animate-window-open'
+    <>
+      {/* Snap Preview Overlay */}
+      {showSnapPreview && (
+        <div className="fixed inset-0 z-[9998] pointer-events-none">
+          <div className="absolute inset-x-4 top-4 bottom-[64px] rounded-2xl border-2 border-primary/50 bg-primary/10 backdrop-blur-sm animate-pulse" />
+        </div>
       )}
-      style={windowStyle}
-      onMouseDown={handleMouseDown}
-    >
+      
+      <div
+        ref={windowRef}
+        className={cn(
+          'fixed glass-premium rounded-2xl overflow-hidden flex flex-col transition-shadow duration-300',
+          isActive ? 'window-glow-active ring-1 ring-primary/20' : 'window-glow',
+          isClosing && 'animate-window-close',
+          isMinimizing && 'animate-window-minimize',
+          !isClosing && !isMinimizing && !window.isMinimized && 'animate-window-open',
+          isDragging && 'cursor-grabbing'
+        )}
+        style={windowStyle}
+        onMouseDown={handleMouseDown}
+      >
       {/* Title Bar */}
       <div
         className="window-title-bar flex-shrink-0"
@@ -294,6 +319,7 @@ export const Window: React.FC<WindowProps> = ({
           />
         </>
       )}
-    </div>
+      </div>
+    </>
   );
 };
