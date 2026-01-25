@@ -28,7 +28,7 @@ interface WindowContextType {
 }
 
 const defaultWindowConfigs: Record<WindowId, { width: number; height: number }> = {
-  home: { width: 500, height: 400 },
+  home: { width: 550, height: 550 },
   projects: { width: 800, height: 600 },
   skills: { width: 600, height: 500 },
   contact: { width: 500, height: 550 },
