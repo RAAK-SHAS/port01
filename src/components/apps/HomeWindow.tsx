@@ -3,6 +3,7 @@ import { Home, Sparkles, ArrowRight, Zap, Code2, Rocket } from 'lucide-react';
 import { Window } from '../desktop/Window';
 import { useWindows } from '@/contexts/WindowContext';
 import { Button } from '@/components/ui/button';
+import { AnimatedLogo } from '../effects/AnimatedLogo';
 
 export const HomeWindow: React.FC = () => {
   const { openWindow } = useWindows();
@@ -33,21 +34,12 @@ export const HomeWindow: React.FC = () => {
   return (
     <Window id="home" title="Home" icon={<Home className="w-4 h-4" />}>
       <div className="flex flex-col items-center justify-center h-full text-center space-y-8">
-        {/* Animated Avatar with Glow Ring */}
-        <div className="relative">
-          {/* Outer glow ring */}
-          <div className="absolute -inset-4 rounded-full bg-gradient-primary opacity-20 blur-xl animate-pulse-slow" />
+        {/* Animated HEMANT Logo */}
+        <div className="relative animate-float">
+          {/* Outer glow effect */}
+          <div className="absolute -inset-6 rounded-full bg-gradient-primary opacity-20 blur-2xl animate-pulse-slow" />
           
-          {/* Rotating border */}
-          <div className="absolute -inset-1 rounded-full bg-gradient-primary animate-rotate-slow opacity-50" />
-          
-          <div className="relative w-28 h-28 rounded-full bg-gradient-primary p-1 animate-float">
-            <div className="w-full h-full rounded-full bg-card flex items-center justify-center relative overflow-hidden">
-              <span className="text-4xl font-bold gradient-text font-display">JD</span>
-              {/* Inner shimmer */}
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full animate-shimmer" />
-            </div>
-          </div>
+          <AnimatedLogo size={140} />
           
           {/* Status badge */}
           <div className="absolute -top-1 -right-1 w-7 h-7 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 border-2 border-card flex items-center justify-center shadow-lg shadow-emerald-500/30">
