@@ -82,7 +82,7 @@ export const ContactWindow: React.FC = () => {
   }
 
   return (
-    <Window id="contact" title="Contact" icon={<Mail className="w-4 h-4" />} minWidth={450}>
+    <Window id="contact" title="Contact" icon={<Mail className="w-4 h-4" />} minWidth={300}>
       <div className="space-y-6">
         {/* Contact Info */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

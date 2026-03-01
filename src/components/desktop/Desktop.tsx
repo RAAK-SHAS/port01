@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { Taskbar } from './Taskbar';
 import { HomeWindow } from '../apps/HomeWindow';
 import { ProjectsWindow } from '../apps/ProjectsWindow';
@@ -16,6 +17,8 @@ export const Desktop: React.FC = () => {
   
   // Enable keyboard shortcuts for window management
   useKeyboardShortcuts();
+  // Enable swipe gestures for mobile
+  useSwipeGesture();
 
   return (
     <div className="relative w-screen h-screen overflow-hidden select-none bg-background">

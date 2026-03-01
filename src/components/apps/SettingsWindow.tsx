@@ -9,7 +9,7 @@ export const SettingsWindow: React.FC = () => {
   const { theme, toggleTheme, wallpaper, setWallpaper } = useTheme();
 
   return (
-    <Window id="settings" title="Settings" icon={<Settings className="w-4 h-4" />} minWidth={400}>
+    <Window id="settings" title="Settings" icon={<Settings className="w-4 h-4" />} minWidth={300}>
       <div className="space-y-6">
         {/* Theme Toggle */}
         <div className="space-y-3">

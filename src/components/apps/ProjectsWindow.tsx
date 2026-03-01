@@ -97,8 +97,8 @@ export const ProjectsWindow: React.FC = () => {
   });
 
   return (
-    <Window id="projects" title="Projects" icon={<FolderOpen className="w-4 h-4" />} minWidth={600} minHeight={400}>
-      <div className="space-y-5">
+    <Window id="projects" title="Projects" icon={<FolderOpen className="w-4 h-4" />} minWidth={300} minHeight={400}>
+      <div className="space-y-4 md:space-y-5">
         {/* Search and Filter */}
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
@@ -155,7 +155,7 @@ export const ProjectsWindow: React.FC = () => {
               onMouseLeave={() => setHoveredProject(null)}
             >
               {/* Image */}
-              <div className="relative h-36 overflow-hidden">
+              <div className="relative h-28 sm:h-36 overflow-hidden">
                 <img
                   src={project.image}
                   alt={project.title}
