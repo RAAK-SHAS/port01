@@ -105,7 +105,7 @@ export const SkillsWindow: React.FC = () => {
   const currentCategory = skillCategories.find(c => c.id === activeCategory);
 
   return (
-    <Window id="skills" title="Skills" icon={<Code2 className="w-4 h-4" />} minWidth={500}>
+    <Window id="skills" title="Skills" icon={<Code2 className="w-4 h-4" />} minWidth={300}>
       <div className="space-y-6">
         {/* Category Tabs */}
         <div className="flex flex-wrap gap-2">
@@ -170,7 +170,7 @@ export const SkillsWindow: React.FC = () => {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-3 gap-4 pt-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4 pt-4">
           {[
             { value: '5+', label: 'Years Experience', gradient: 'from-cyan-500 to-blue-500' },
             { value: '50+', label: 'Projects Completed', gradient: 'from-violet-500 to-purple-500' },
@@ -181,7 +181,7 @@ export const SkillsWindow: React.FC = () => {
               className="text-center p-4 rounded-2xl bg-secondary/20 border border-border/20 card-hover animate-scale-in-bounce"
               style={{ animationDelay: `${index * 100}ms` }}
             >
-              <div className={cn('text-3xl font-bold bg-gradient-to-r bg-clip-text text-transparent font-display', stat.gradient)}>
+              <div className={cn('text-2xl sm:text-3xl font-bold bg-gradient-to-r bg-clip-text text-transparent font-display', stat.gradient)}>
                 {stat.value}
               </div>
               <div className="text-xs text-muted-foreground mt-1">{stat.label}</div>

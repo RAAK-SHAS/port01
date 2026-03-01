@@ -67,14 +67,14 @@ const getIcon = (type: string) => {
 
 export const AboutWindow: React.FC = () => {
   return (
-    <Window id="about" title="About Me" icon={<User className="w-4 h-4" />} minWidth={600}>
+    <Window id="about" title="About Me" icon={<User className="w-4 h-4" />} minWidth={300}>
       <div className="space-y-6">
         {/* Profile Section */}
         <div className="flex flex-col sm:flex-row gap-6">
-          <div className="flex-shrink-0">
-            <div className="w-28 h-28 rounded-2xl bg-gradient-to-br from-primary via-primary/80 to-purple-500 p-1">
+          <div className="flex-shrink-0 mx-auto sm:mx-0">
+            <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-primary via-primary/80 to-purple-500 p-1">
               <div className="w-full h-full rounded-xl bg-card flex items-center justify-center">
-                <span className="text-4xl font-bold text-primary">JD</span>
+                <span className="text-2xl sm:text-4xl font-bold text-primary">JD</span>
               </div>
             </div>
           </div>
@@ -137,7 +137,7 @@ export const AboutWindow: React.FC = () => {
         {/* Certifications */}
         <div className="space-y-3">
           <h3 className="text-lg font-semibold text-foreground">Certifications</h3>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {['AWS Solutions Architect', 'Google Cloud Professional', 'Meta React Developer', 'MongoDB Developer'].map((cert) => (
               <div
                 key={cert}
