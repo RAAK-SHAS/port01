@@ -36,18 +36,22 @@ const defaultWindowConfigs: Record<WindowId, { width: number; height: number }> 
   settings: { width: 450, height: 400 },
 };
 
+const isMobileScreen = () => window.innerWidth < 768;
 const getRandomOffset = () => Math.floor(Math.random() * 100) + 50;
 
 const createInitialWindows = (): WindowState[] => {
+  const mobile = isMobileScreen();
   return (Object.keys(defaultWindowConfigs) as WindowId[]).map((id, index) => ({
     id,
     isOpen: false,
     isMinimized: false,
-    isMaximized: false,
-    position: { 
-      x: 100 + getRandomOffset() + (index * 30), 
-      y: 50 + getRandomOffset() + (index * 20) 
-    },
+    isMaximized: mobile, // Auto-maximize on mobile
+    position: mobile 
+      ? { x: 0, y: 0 }
+      : { 
+          x: 100 + getRandomOffset() + (index * 30), 
+          y: 50 + getRandomOffset() + (index * 20) 
+        },
     size: defaultWindowConfigs[id],
     zIndex: 10 + index,
   }));
@@ -82,13 +86,21 @@ export const WindowProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   }, []); // No dependencies - uses ref
 
   const openWindow = useCallback((id: WindowId) => {
+    const mobile = isMobileScreen();
     setWindows(prev => {
       zIndexRef.current += 1;
       const newZIndex = zIndexRef.current;
       setHighestZIndex(newZIndex);
       setActiveWindowId(id);
       return prev.map(w => 
-        w.id === id ? { ...w, isOpen: true, isMinimized: false, zIndex: newZIndex } : w
+        w.id === id ? { 
+          ...w, 
+          isOpen: true, 
+          isMinimized: false, 
+          isMaximized: mobile ? true : w.isMaximized,
+          position: mobile ? { x: 0, y: 0 } : w.position,
+          zIndex: newZIndex 
+        } : w
       );
     });
   }, []); // No dependencies - uses ref

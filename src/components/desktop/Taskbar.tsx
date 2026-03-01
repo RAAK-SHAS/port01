@@ -51,9 +51,9 @@ export const Taskbar: React.FC = () => {
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 h-14 glass-strong border-t border-border/20 flex items-center justify-between px-4 z-[9999]">
-      {/* Left Section - Logo Button */}
-      <div className="flex items-center gap-3">
+    <div className="fixed bottom-0 left-0 right-0 h-14 md:h-14 glass-strong border-t border-border/20 flex items-center justify-between px-2 md:px-4 z-[9999]">
+      {/* Left Section - Logo Button (hidden on mobile) */}
+      <div className="hidden md:flex items-center gap-3">
         <button
           onClick={() => handleAppClick('home')}
           className="p-2 rounded-xl hover:bg-secondary/50 transition-all duration-300 group"
@@ -65,7 +65,7 @@ export const Taskbar: React.FC = () => {
       </div>
 
       {/* Center Section - App Icons */}
-      <div className="flex items-center gap-1 glass rounded-2xl px-2 py-1.5">
+      <div className="flex items-center gap-0.5 md:gap-1 glass rounded-2xl px-1.5 md:px-2 py-1.5 mx-auto md:mx-0">
         {apps.map((app) => {
           const window = windows.find(w => w.id === app.id);
           const isOpen = window?.isOpen && !window?.isMinimized;
@@ -76,19 +76,19 @@ export const Taskbar: React.FC = () => {
               key={app.id}
               onClick={() => handleAppClick(app.id)}
               className={cn(
-                'taskbar-icon group relative',
+                'taskbar-icon group relative !w-10 !h-10 md:!w-12 md:!h-12',
                 isOpen && 'active bg-secondary/40'
               )}
               title={app.label}
             >
               <span className={cn(
-                'transition-all duration-300',
+                'transition-all duration-300 [&>svg]:w-4 [&>svg]:h-4 md:[&>svg]:w-5 md:[&>svg]:h-5',
                 isOpen ? 'text-primary icon-glow scale-110' : 'text-muted-foreground group-hover:text-foreground group-hover:scale-110'
               )}>
                 {app.icon}
               </span>
               {isMinimized && (
-                <div className="absolute bottom-1 left-1/2 -translate-x-1/2 w-5 h-0.5 rounded-full bg-muted-foreground/50" />
+                <div className="absolute bottom-1 left-1/2 -translate-x-1/2 w-4 md:w-5 h-0.5 rounded-full bg-muted-foreground/50" />
               )}
             </button>
           );
@@ -96,10 +96,10 @@ export const Taskbar: React.FC = () => {
       </div>
 
       {/* Right Section - System Tray */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 md:gap-4">
         <button
           onClick={toggleTheme}
-          className="p-2.5 rounded-xl hover:bg-secondary/50 transition-all duration-300 text-muted-foreground hover:text-foreground group"
+          className="p-2 md:p-2.5 rounded-xl hover:bg-secondary/50 transition-all duration-300 text-muted-foreground hover:text-foreground group"
         >
           {theme === 'dark' ? (
             <Sun className="w-4 h-4 group-hover:text-amber-400 transition-colors" />
@@ -108,7 +108,7 @@ export const Taskbar: React.FC = () => {
           )}
         </button>
         
-        <div className="flex flex-col items-end text-xs font-medium">
+        <div className="hidden sm:flex flex-col items-end text-xs font-medium">
           <span className="text-foreground">{formatTime(currentTime)}</span>
           <span className="text-muted-foreground text-[10px]">{formatDate(currentTime)}</span>
         </div>
