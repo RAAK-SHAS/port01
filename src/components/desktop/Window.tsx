@@ -198,12 +198,13 @@ export const Window: React.FC<WindowProps> = ({
   // Early return AFTER all hooks
   if (!window || !window.isOpen) return null;
 
+  const isMobile = globalThis.innerWidth < 768;
   const windowStyle = window.isMaximized
     ? {
         top: 0,
         left: 0,
         width: '100%',
-        height: 'calc(100vh - 60px)',
+        height: isMobile ? 'calc(100vh - 56px)' : 'calc(100vh - 60px)',
         zIndex: window.zIndex,
       }
     : {
