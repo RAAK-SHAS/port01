@@ -177,9 +177,10 @@ export const Window: React.FC<WindowProps> = ({
   }, [isDragging, isResizing, resizeDirection, id, minWidth, minHeight, updateWindowPosition, updateWindowSize, window, maximizeWindow]);
 
   const handleClose = useCallback(() => {
+    playSound('close');
     setIsClosing(true);
     setTimeout(() => closeWindow(id), 250);
-  }, [closeWindow, id]);
+  }, [closeWindow, id, playSound]);
 
   const handleMinimize = useCallback(() => {
     setIsMinimizing(true);
