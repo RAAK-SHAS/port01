@@ -2,6 +2,7 @@ import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { Minus, Square, X, Copy } from 'lucide-react';
 import { useWindows, WindowId } from '@/contexts/WindowContext';
 import { cn } from '@/lib/utils';
+import { useSoundEffects } from '@/hooks/useSoundEffects';
 
 interface WindowProps {
   id: WindowId;
