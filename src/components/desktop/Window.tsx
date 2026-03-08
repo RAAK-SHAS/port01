@@ -46,13 +46,16 @@ export const Window: React.FC<WindowProps> = ({
   const [isClosing, setIsClosing] = useState(false);
   const [isMinimizing, setIsMinimizing] = useState(false);
 
-  // Reset animation states when window opens
+  // Reset animation states and play sound when window opens
+  const prevOpenRef = useRef(false);
   useEffect(() => {
-    if (window?.isOpen) {
+    if (window?.isOpen && !prevOpenRef.current) {
       setIsClosing(false);
       setIsMinimizing(false);
+      playSound('open');
     }
-  }, [window?.isOpen]);
+    prevOpenRef.current = !!window?.isOpen;
+  }, [window?.isOpen, playSound]);
 
   const isActive = activeWindowId === id;
 
