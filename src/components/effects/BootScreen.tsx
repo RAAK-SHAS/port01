@@ -11,7 +11,10 @@ export const BootScreen: React.FC<BootScreenProps> = ({ onComplete }) => {
   const [phase, setPhase] = useState<'logo' | 'loading' | 'done'>('logo');
 
   useEffect(() => {
-    const logoTimer = setTimeout(() => setPhase('loading'), 800);
+    const logoTimer = setTimeout(() => {
+      setPhase('loading');
+      playSoundDirect('startup');
+    }, 800);
     return () => clearTimeout(logoTimer);
   }, []);
 
