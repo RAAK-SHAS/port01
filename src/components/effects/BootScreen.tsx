@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { playSoundDirect } from '@/hooks/useSoundEffects';
 
 interface BootScreenProps {
   onComplete: () => void;
