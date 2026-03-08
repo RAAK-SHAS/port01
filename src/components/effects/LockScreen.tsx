@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, Unlock, ArrowRight, Eye, EyeOff, Lightbulb } from 'lucide-react';
+import { playSoundDirect } from '@/hooks/useSoundEffects';
 
 interface LockScreenProps {
   onUnlock: () => void;
