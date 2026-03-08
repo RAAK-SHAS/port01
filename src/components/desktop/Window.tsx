@@ -33,6 +33,8 @@ export const Window: React.FC<WindowProps> = ({
     activeWindowId,
   } = useWindows();
 
+  const { playSound } = useSoundEffects();
+
   const window = getWindow(id);
   const windowRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
