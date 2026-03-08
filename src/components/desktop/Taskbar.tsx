@@ -40,7 +40,7 @@ export const Taskbar: React.FC = () => {
     } else if (window.isMinimized) {
       restoreWindow(id);
     } else {
-      focusWindow(id);
+      minimizeWindow(id);
     }
   };
 
