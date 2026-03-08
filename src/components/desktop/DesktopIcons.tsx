@@ -30,8 +30,8 @@ export const DesktopIcons: React.FC = () => {
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.8 + index * 0.08, duration: 0.3 }}
-          onDoubleClick={() => openWindow(shortcut.id)}
-          className="group flex flex-col items-center gap-1 w-20 p-2 rounded-xl hover:bg-foreground/5 active:bg-foreground/10 transition-colors cursor-pointer select-none"
+          onClick={() => openWindow(shortcut.id)}
+          className="group flex flex-col items-center gap-1.5 w-20 p-2 rounded-xl hover:bg-foreground/5 active:bg-foreground/10 transition-colors cursor-pointer select-none"
         >
           <div className="p-2 rounded-xl bg-secondary/30 group-hover:bg-primary/15 group-hover:text-primary text-muted-foreground transition-all group-active:scale-90">
             {shortcut.icon}
