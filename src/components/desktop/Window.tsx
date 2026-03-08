@@ -183,12 +183,13 @@ export const Window: React.FC<WindowProps> = ({
   }, [closeWindow, id, playSound]);
 
   const handleMinimize = useCallback(() => {
+    playSound('minimize');
     setIsMinimizing(true);
     setTimeout(() => {
       minimizeWindow(id);
       setIsMinimizing(false);
     }, 400);
-  }, [minimizeWindow, id]);
+  }, [minimizeWindow, id, playSound]);
 
   const handleMaximize = useCallback(() => {
     if (!window) return;
