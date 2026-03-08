@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Home, FolderOpen, Code2, Mail, User, Settings, Sun, Moon, Zap, Volume2, Search } from 'lucide-react';
+import { Home, FolderOpen, Code2, Mail, User, Settings, Sun, Moon, Zap, Volume2, VolumeX, Search } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useWindows, WindowId } from '@/contexts/WindowContext';
 import { useTheme } from '@/contexts/ThemeContext';
