@@ -24,7 +24,7 @@ const apps: TaskbarApp[] = [
 
 export const Taskbar: React.FC = () => {
   const { windows, openWindow, restoreWindow, minimizeWindow, focusWindow } = useWindows();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, soundEnabled, toggleSound } = useTheme();
   const [currentTime, setCurrentTime] = useState(new Date());
   const [hoveredApp, setHoveredApp] = useState<string | null>(null);
   const [startMenuOpen, setStartMenuOpen] = useState(false);
