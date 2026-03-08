@@ -8,6 +8,7 @@ import { useSoundEffects } from '@/hooks/useSoundEffects';
 export const NotificationCenter: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const { playSound } = useSoundEffects();
   const [batteryLevel, setBatteryLevel] = useState(87);
   const [notifications, setNotifications] = useState([
     { id: '1', title: 'Welcome!', message: 'Thanks for visiting my portfolio', time: 'Just now', read: false },
