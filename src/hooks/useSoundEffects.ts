@@ -58,6 +58,27 @@ const sounds: Record<SoundType, () => void> = {
   click: () => {
     playTone(1000, 0.05, 'sine', 0.03);
   },
+  startup: () => {
+    playTone(440, 0.3, 'sine', 0.06);
+    setTimeout(() => playTone(554, 0.25, 'sine', 0.06), 200);
+    setTimeout(() => playTone(659, 0.25, 'sine', 0.05), 400);
+    setTimeout(() => playTone(880, 0.4, 'triangle', 0.05), 600);
+    setTimeout(() => playTone(1100, 0.5, 'sine', 0.03, 5), 850);
+  },
+  unlock: () => {
+    playTone(800, 0.1, 'sine', 0.05);
+    setTimeout(() => playTone(1000, 0.1, 'sine', 0.05), 80);
+    setTimeout(() => playTone(1300, 0.2, 'triangle', 0.04), 160);
+  },
+  notification: () => {
+    playTone(880, 0.12, 'sine', 0.05);
+    setTimeout(() => playTone(1100, 0.12, 'sine', 0.04), 120);
+    setTimeout(() => playTone(880, 0.15, 'sine', 0.03), 240);
+  },
+  error: () => {
+    playTone(300, 0.15, 'square', 0.04);
+    setTimeout(() => playTone(250, 0.2, 'square', 0.03), 150);
+  },
 };
 
 export const useSoundEffects = () => {
