@@ -196,7 +196,7 @@ export const Window: React.FC<WindowProps> = ({
   }, [window, restoreWindow, maximizeWindow, id]);
 
   // Early return AFTER all hooks
-  if (!window || !window.isOpen) return null;
+  if (!window || !window.isOpen || (window.isMinimized && !isMinimizing)) return null;
 
   const isMobile = globalThis.innerWidth < 768;
   const windowStyle = window.isMaximized
