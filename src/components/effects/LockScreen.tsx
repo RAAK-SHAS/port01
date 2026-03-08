@@ -13,6 +13,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(false);
   const [showHint, setShowHint] = useState(false);
+  const [failCount, setFailCount] = useState(0);
   const [unlocking, setUnlocking] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -46,8 +47,13 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
       setError(false);
       setTimeout(onUnlock, 1000);
     } else {
+      const newCount = failCount + 1;
+      setFailCount(newCount);
       setError(true);
       setPassword('');
+      if (newCount >= 3) {
+        setShowHint(true);
+      }
       setTimeout(() => setError(false), 1500);
     }
   };
@@ -218,7 +224,10 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
                         exit={{ opacity: 0 }}
                         className="text-xs text-destructive text-center"
                       >
-                        Wrong password. Try again!
+                        {failCount >= 3
+                          ? 'Okay okay, the password is "yes" 😄'
+                          : `Wrong password. Try again! (${failCount}/3 attempts)`
+                        }
                       </motion.p>
                     )}
                   </AnimatePresence>
