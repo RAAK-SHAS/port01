@@ -46,12 +46,14 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
     if (password.toLowerCase().trim() === 'yes') {
       setUnlocking(true);
       setError(false);
+      playSoundDirect('unlock');
       setTimeout(onUnlock, 1000);
     } else {
       const newCount = failCount + 1;
       setFailCount(newCount);
       setError(true);
       setPassword('');
+      playSoundDirect('error');
       if (newCount >= 3) {
         setShowHint(true);
       }
