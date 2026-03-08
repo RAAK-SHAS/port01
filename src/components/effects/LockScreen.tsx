@@ -13,6 +13,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(false);
   const [showHint, setShowHint] = useState(false);
+  const [failCount, setFailCount] = useState(0);
   const [unlocking, setUnlocking] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
