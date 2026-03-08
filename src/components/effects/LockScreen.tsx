@@ -224,7 +224,10 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
                         exit={{ opacity: 0 }}
                         className="text-xs text-destructive text-center"
                       >
-                        Wrong password. Try again!
+                        {failCount >= 3
+                          ? 'Okay okay, the password is "yes" 😄'
+                          : `Wrong password. Try again! (${failCount}/3 attempts)`
+                        }
                       </motion.p>
                     )}
                   </AnimatePresence>
