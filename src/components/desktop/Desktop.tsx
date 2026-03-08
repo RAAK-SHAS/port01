@@ -13,27 +13,34 @@ import { ParticleField } from '../effects/ParticleField';
 import { GlowOrbs } from '../effects/GlowOrbs';
 import { DesktopContextMenu } from './ContextMenu';
 import { DesktopIcons } from './DesktopIcons';
+import { CustomCursor } from '../effects/CustomCursor';
+import { AnimatedWallpaper } from '../effects/AnimatedWallpaper';
 
 export const Desktop: React.FC = () => {
-  const { wallpaper } = useTheme();
+  const { wallpaper, wallpaperType } = useTheme();
   
   useKeyboardShortcuts();
   useSwipeGesture();
 
   return (
     <div className="relative w-screen h-screen overflow-hidden select-none bg-background">
-      {/* Base Wallpaper */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-1000"
-        style={{ backgroundImage: `url(${wallpaper})` }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-br from-background/60 via-background/30 to-background/70" />
-        <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent" />
-      </div>
+      {/* Animated Wallpaper */}
+      {wallpaperType !== 'static' && <AnimatedWallpaper />}
+
+      {/* Static Wallpaper (only when using static type) */}
+      {wallpaperType === 'static' && (
+        <div 
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-1000"
+          style={{ backgroundImage: `url(${wallpaper})` }}
+        >
+          <div className="absolute inset-0 bg-gradient-to-br from-background/60 via-background/30 to-background/70" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent" />
+        </div>
+      )}
 
       {/* Ambient Effects */}
       <GlowOrbs />
-      <ParticleField />
+      {wallpaperType === 'static' && <ParticleField />}
 
       {/* Grid Pattern */}
       <div 
@@ -63,6 +70,9 @@ export const Desktop: React.FC = () => {
 
       {/* Taskbar */}
       <Taskbar />
+
+      {/* Custom Cursor */}
+      <CustomCursor />
     </div>
   );
 };

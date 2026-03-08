@@ -167,8 +167,18 @@ export const Taskbar: React.FC = () => {
             )}
           </motion.button>
 
+          <motion.button
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+            onClick={() => {
+              const { toggleSound } = require('@/contexts/ThemeContext');
+            }}
+            className="hidden sm:flex p-2 rounded-xl hover:bg-secondary/50 transition-colors text-muted-foreground hover:text-foreground"
+          >
+            <SoundToggleIcon />
+          </motion.button>
+
           <div className="hidden sm:flex items-center gap-2 pl-1">
-            <Volume2 className="w-3.5 h-3.5 text-muted-foreground" />
             <div className="flex flex-col items-end text-xs font-medium cursor-default">
               <span className="text-foreground font-mono">{formatTime(currentTime)}</span>
               <span className="text-muted-foreground text-[10px]">{formatDate(currentTime)}</span>
