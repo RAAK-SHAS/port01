@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback } from 'react';
 import { useTheme } from '@/contexts/ThemeContext';
 
 type SoundType = 'open' | 'close' | 'minimize' | 'click' | 'maximize' | 'startup' | 'unlock' | 'notification' | 'error';
