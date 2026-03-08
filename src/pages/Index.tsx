@@ -1,25 +1,35 @@
 import { WindowProvider } from '@/contexts/WindowContext';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { Desktop } from '@/components/desktop/Desktop';
-import { useEffect, useRef } from 'react';
+import { BootScreen } from '@/components/effects/BootScreen';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { useWindows } from '@/contexts/WindowContext';
 
 const DesktopLoader = () => {
   const { openWindow } = useWindows();
   const hasOpened = useRef(false);
+  const [booted, setBooted] = useState(false);
+
+  const handleBootComplete = useCallback(() => {
+    setBooted(true);
+  }, []);
 
   useEffect(() => {
-    // Open Home window only once on mount
-    if (!hasOpened.current) {
+    if (booted && !hasOpened.current) {
       hasOpened.current = true;
       const timer = setTimeout(() => {
         openWindow('home');
-      }, 500);
+      }, 300);
       return () => clearTimeout(timer);
     }
-  }, []); // Empty deps - only run once
+  }, [booted, openWindow]);
 
-  return <Desktop />;
+  return (
+    <>
+      {!booted && <BootScreen onComplete={handleBootComplete} />}
+      <Desktop />
+    </>
+  );
 };
 
 const Index = () => {

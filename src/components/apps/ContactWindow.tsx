@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Mail, Send, User, MessageSquare, CheckCircle, Loader2, MapPin, Phone, Linkedin, Github, Twitter } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { Window } from '../desktop/Window';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -12,6 +13,11 @@ const contactSchema = z.object({
   email: z.string().email('Please enter a valid email address').max(255),
   message: z.string().min(10, 'Message must be at least 10 characters').max(1000),
 });
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 15 },
+  show: { opacity: 1, y: 0 },
+};
 
 export const ContactWindow: React.FC = () => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
@@ -44,10 +50,7 @@ export const ContactWindow: React.FC = () => {
     }
 
     setIsSubmitting(true);
-    
-    // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 1500));
-    
     setIsSubmitting(false);
     setIsSubmitted(true);
     toast({
@@ -59,11 +62,20 @@ export const ContactWindow: React.FC = () => {
   if (isSubmitted) {
     return (
       <Window id="contact" title="Contact" icon={<Mail className="w-4 h-4" />}>
-        <div className="flex flex-col items-center justify-center h-full text-center space-y-4 py-8">
-          <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center">
-            <CheckCircle className="w-8 h-8 text-green-500" />
-          </div>
-          <h3 className="text-xl font-semibold text-foreground">Message Sent!</h3>
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="flex flex-col items-center justify-center h-full text-center space-y-4 py-8"
+        >
+          <motion.div
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ type: 'spring', bounce: 0.5, delay: 0.1 }}
+            className="w-16 h-16 rounded-full bg-emerald-500/20 flex items-center justify-center"
+          >
+            <CheckCircle className="w-8 h-8 text-emerald-500" />
+          </motion.div>
+          <h3 className="text-xl font-semibold text-foreground font-display">Message Sent!</h3>
           <p className="text-muted-foreground text-sm max-w-xs">
             Thank you for reaching out. I'll review your message and get back to you within 24 hours.
           </p>
@@ -76,37 +88,41 @@ export const ContactWindow: React.FC = () => {
           >
             Send Another Message
           </Button>
-        </div>
+        </motion.div>
       </Window>
     );
   }
 
   return (
     <Window id="contact" title="Contact" icon={<Mail className="w-4 h-4" />} minWidth={300}>
-      <div className="space-y-6">
+      <motion.div
+        initial="hidden"
+        animate="show"
+        transition={{ staggerChildren: 0.08 }}
+        className="space-y-6"
+      >
         {/* Contact Info */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <a
-            href="mailto:hello@johndoe.dev"
-            className="flex items-center gap-2 p-3 rounded-lg bg-secondary/30 hover:bg-secondary/50 transition-colors group"
-          >
-            <Mail className="w-4 h-4 text-primary" />
-            <span className="text-xs text-muted-foreground group-hover:text-foreground truncate">
-              hello@johndoe.dev
-            </span>
-          </a>
-          <div className="flex items-center gap-2 p-3 rounded-lg bg-secondary/30">
-            <MapPin className="w-4 h-4 text-primary" />
-            <span className="text-xs text-muted-foreground">San Francisco, CA</span>
-          </div>
-          <div className="flex items-center gap-2 p-3 rounded-lg bg-secondary/30">
-            <Phone className="w-4 h-4 text-primary" />
-            <span className="text-xs text-muted-foreground">Available for calls</span>
-          </div>
-        </div>
+        <motion.div variants={fadeUp} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {[
+            { icon: <Mail className="w-4 h-4 text-primary" />, text: 'hello@johndoe.dev', href: 'mailto:hello@johndoe.dev' },
+            { icon: <MapPin className="w-4 h-4 text-primary" />, text: 'San Francisco, CA' },
+            { icon: <Phone className="w-4 h-4 text-primary" />, text: 'Available for calls' },
+          ].map((item, i) => (
+            <motion.div
+              key={i}
+              whileHover={{ y: -2 }}
+              className="flex items-center gap-2 p-3 rounded-lg bg-secondary/30 hover:bg-secondary/50 transition-colors group cursor-default"
+            >
+              {item.icon}
+              <span className="text-xs text-muted-foreground group-hover:text-foreground truncate">
+                {item.text}
+              </span>
+            </motion.div>
+          ))}
+        </motion.div>
 
         {/* Contact Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <motion.form variants={fadeUp} onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <label className="text-sm text-muted-foreground flex items-center gap-2">
               <User className="w-4 h-4" />
@@ -117,7 +133,7 @@ export const ContactWindow: React.FC = () => {
               value={formData.name}
               onChange={handleChange}
               placeholder="John Smith"
-              className="bg-secondary/30 border-border/50"
+              className="bg-secondary/30 border-border/50 focus:border-primary/50"
             />
             {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
           </div>
@@ -133,7 +149,7 @@ export const ContactWindow: React.FC = () => {
               value={formData.email}
               onChange={handleChange}
               placeholder="john@example.com"
-              className="bg-secondary/30 border-border/50"
+              className="bg-secondary/30 border-border/50 focus:border-primary/50"
             />
             {errors.email && <p className="text-xs text-destructive">{errors.email}</p>}
           </div>
@@ -149,12 +165,12 @@ export const ContactWindow: React.FC = () => {
               onChange={handleChange}
               placeholder="Tell me about your project..."
               rows={4}
-              className="bg-secondary/30 border-border/50 resize-none"
+              className="bg-secondary/30 border-border/50 resize-none focus:border-primary/50"
             />
             {errors.message && <p className="text-xs text-destructive">{errors.message}</p>}
           </div>
 
-          <Button type="submit" className="w-full gap-2" disabled={isSubmitting}>
+          <Button type="submit" className="w-full gap-2 bg-gradient-primary hover:opacity-90 transition-opacity" disabled={isSubmitting}>
             {isSubmitting ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -167,33 +183,30 @@ export const ContactWindow: React.FC = () => {
               </>
             )}
           </Button>
-        </form>
+        </motion.form>
 
         {/* Social Links */}
-        <div className="pt-4 border-t border-border/30">
+        <motion.div variants={fadeUp} className="pt-4 border-t border-border/30">
           <p className="text-xs text-muted-foreground mb-3">Or connect with me on</p>
           <div className="flex gap-3">
-            <a
-              href="#"
-              className="p-2 rounded-lg bg-secondary/30 hover:bg-primary/20 hover:text-primary transition-colors"
-            >
-              <Linkedin className="w-5 h-5" />
-            </a>
-            <a
-              href="#"
-              className="p-2 rounded-lg bg-secondary/30 hover:bg-primary/20 hover:text-primary transition-colors"
-            >
-              <Github className="w-5 h-5" />
-            </a>
-            <a
-              href="#"
-              className="p-2 rounded-lg bg-secondary/30 hover:bg-primary/20 hover:text-primary transition-colors"
-            >
-              <Twitter className="w-5 h-5" />
-            </a>
+            {[
+              { icon: <Linkedin className="w-5 h-5" />, href: '#' },
+              { icon: <Github className="w-5 h-5" />, href: '#' },
+              { icon: <Twitter className="w-5 h-5" />, href: '#' },
+            ].map((social, i) => (
+              <motion.a
+                key={i}
+                whileHover={{ scale: 1.15, y: -3 }}
+                whileTap={{ scale: 0.95 }}
+                href={social.href}
+                className="p-2.5 rounded-lg bg-secondary/30 hover:bg-primary/20 hover:text-primary transition-colors text-muted-foreground"
+              >
+                {social.icon}
+              </motion.a>
+            ))}
           </div>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     </Window>
   );
 };

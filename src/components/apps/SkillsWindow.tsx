@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Code2, Palette, Database, Cloud, Terminal, Layers } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Window } from '../desktop/Window';
 import { cn } from '@/lib/utils';
 
 interface Skill {
   name: string;
   level: number;
-  color?: string;
 }
 
 interface SkillCategory {
@@ -70,38 +70,44 @@ const skillCategories: SkillCategory[] = [
 
 const SkillBar: React.FC<{ skill: Skill; delay: number; gradient: string }> = ({ skill, delay, gradient }) => {
   const [width, setWidth] = useState(0);
-  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsVisible(true);
-      setWidth(skill.level);
-    }, delay);
+    const timer = setTimeout(() => setWidth(skill.level), delay);
     return () => clearTimeout(timer);
   }, [skill.level, delay]);
 
   return (
-    <div className={cn('space-y-2 transition-all duration-500', isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4')}>
+    <motion.div
+      initial={{ opacity: 0, x: -20 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ delay: delay / 1000, duration: 0.4 }}
+      className="space-y-2"
+    >
       <div className="flex justify-between text-sm">
         <span className="text-foreground font-medium">{skill.name}</span>
-        <span className="text-primary font-bold font-mono">{skill.level}%</span>
+        <motion.span
+          className="text-primary font-bold font-mono"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: delay / 1000 + 0.3 }}
+        >
+          {skill.level}%
+        </motion.span>
       </div>
       <div className="h-3 rounded-full overflow-hidden bg-secondary/50">
         <div
           className={cn('h-full rounded-full transition-all duration-1000 ease-out relative overflow-hidden bg-gradient-to-r', gradient)}
           style={{ width: `${width}%` }}
         >
-          {/* Shimmer effect */}
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full animate-shimmer" />
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };
 
 export const SkillsWindow: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string>('frontend');
-
   const currentCategory = skillCategories.find(c => c.id === activeCategory);
 
   return (
@@ -110,8 +116,10 @@ export const SkillsWindow: React.FC = () => {
         {/* Category Tabs */}
         <div className="flex flex-wrap gap-2">
           {skillCategories.map((category) => (
-            <button
+            <motion.button
               key={category.id}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
               onClick={() => setActiveCategory(category.id)}
               className={cn(
                 'flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300',
@@ -122,33 +130,42 @@ export const SkillsWindow: React.FC = () => {
             >
               {category.icon}
               <span className="hidden sm:inline">{category.name}</span>
-            </button>
+            </motion.button>
           ))}
         </div>
 
         {/* Skills List */}
-        {currentCategory && (
-          <div className="space-y-5" key={currentCategory.id}>
-            <div className="flex items-center gap-3">
-              <div className={cn('p-2 rounded-lg bg-gradient-to-r', currentCategory.gradient)}>
-                {currentCategory.icon}
+        <AnimatePresence mode="wait">
+          {currentCategory && (
+            <motion.div
+              key={currentCategory.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.3 }}
+              className="space-y-5"
+            >
+              <div className="flex items-center gap-3">
+                <div className={cn('p-2 rounded-lg bg-gradient-to-r', currentCategory.gradient)}>
+                  {currentCategory.icon}
+                </div>
+                <h3 className="text-xl font-bold text-foreground font-display">
+                  {currentCategory.name} Skills
+                </h3>
               </div>
-              <h3 className="text-xl font-bold text-foreground font-display">
-                {currentCategory.name} Skills
-              </h3>
-            </div>
-            <div className="space-y-4">
-              {currentCategory.skills.map((skill, index) => (
-                <SkillBar 
-                  key={skill.name} 
-                  skill={skill} 
-                  delay={index * 150} 
-                  gradient={currentCategory.gradient}
-                />
-              ))}
-            </div>
-          </div>
-        )}
+              <div className="space-y-4">
+                {currentCategory.skills.map((skill, index) => (
+                  <SkillBar 
+                    key={`${currentCategory.id}-${skill.name}`}
+                    skill={skill} 
+                    delay={index * 150} 
+                    gradient={currentCategory.gradient}
+                  />
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Tech Stack Icons */}
         <div className="pt-5 border-t border-border/20">
@@ -158,13 +175,16 @@ export const SkillsWindow: React.FC = () => {
           </h4>
           <div className="flex flex-wrap gap-2">
             {['Git', 'Linux', 'Figma', 'REST APIs', 'WebSockets', 'Jest', 'Cypress', 'Storybook'].map((tech, index) => (
-              <span
+              <motion.span
                 key={tech}
-                className="px-3 py-2 rounded-xl bg-secondary/30 text-sm text-foreground hover:bg-primary/20 hover:text-primary transition-all duration-300 cursor-default border border-transparent hover:border-primary/20 animate-fade-in-up"
-                style={{ animationDelay: `${index * 50}ms` }}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: index * 0.05 }}
+                whileHover={{ scale: 1.08, y: -2 }}
+                className="px-3 py-2 rounded-xl bg-secondary/30 text-sm text-foreground hover:bg-primary/20 hover:text-primary transition-colors duration-300 cursor-default border border-transparent hover:border-primary/20"
               >
                 {tech}
-              </span>
+              </motion.span>
             ))}
           </div>
         </div>
@@ -176,16 +196,19 @@ export const SkillsWindow: React.FC = () => {
             { value: '50+', label: 'Projects Completed', gradient: 'from-violet-500 to-purple-500' },
             { value: '20+', label: 'Happy Clients', gradient: 'from-emerald-500 to-teal-500' },
           ].map((stat, index) => (
-            <div 
-              key={stat.label} 
-              className="text-center p-4 rounded-2xl bg-secondary/20 border border-border/20 card-hover animate-scale-in-bounce"
-              style={{ animationDelay: `${index * 100}ms` }}
+            <motion.div
+              key={stat.label}
+              initial={{ opacity: 0, scale: 0.5 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.3 + index * 0.1, type: 'spring', bounce: 0.4 }}
+              whileHover={{ y: -4 }}
+              className="text-center p-4 rounded-2xl bg-secondary/20 border border-border/20 card-hover"
             >
               <div className={cn('text-2xl sm:text-3xl font-bold bg-gradient-to-r bg-clip-text text-transparent font-display', stat.gradient)}>
                 {stat.value}
               </div>
               <div className="text-xs text-muted-foreground mt-1">{stat.label}</div>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>
