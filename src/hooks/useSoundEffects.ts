@@ -1,7 +1,7 @@
 import { useCallback, useRef } from 'react';
 import { useTheme } from '@/contexts/ThemeContext';
 
-type SoundType = 'open' | 'close' | 'minimize' | 'click' | 'maximize';
+type SoundType = 'open' | 'close' | 'minimize' | 'click' | 'maximize' | 'startup' | 'unlock' | 'notification' | 'error';
 
 const audioContextRef = { current: null as AudioContext | null };
 
