@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, Unlock, ArrowRight, Eye, EyeOff, Lightbulb } from 'lucide-react';
+import { playSoundDirect } from '@/hooks/useSoundEffects';
 
 interface LockScreenProps {
   onUnlock: () => void;
@@ -45,12 +46,14 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
     if (password.toLowerCase().trim() === 'yes') {
       setUnlocking(true);
       setError(false);
+      playSoundDirect('unlock');
       setTimeout(onUnlock, 1000);
     } else {
       const newCount = failCount + 1;
       setFailCount(newCount);
       setError(true);
       setPassword('');
+      playSoundDirect('error');
       if (newCount >= 3) {
         setShowHint(true);
       }

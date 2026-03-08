@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { playSoundDirect } from '@/hooks/useSoundEffects';
 
 interface BootScreenProps {
   onComplete: () => void;
@@ -10,7 +11,10 @@ export const BootScreen: React.FC<BootScreenProps> = ({ onComplete }) => {
   const [phase, setPhase] = useState<'logo' | 'loading' | 'done'>('logo');
 
   useEffect(() => {
-    const logoTimer = setTimeout(() => setPhase('loading'), 800);
+    const logoTimer = setTimeout(() => {
+      setPhase('loading');
+      playSoundDirect('startup');
+    }, 800);
     return () => clearTimeout(logoTimer);
   }, []);
 

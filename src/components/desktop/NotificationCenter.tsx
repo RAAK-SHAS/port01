@@ -3,10 +3,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, Wifi, Battery, BatteryCharging, Volume2, Bluetooth, X, Plane, Monitor, Moon } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
 import { cn } from '@/lib/utils';
+import { useSoundEffects } from '@/hooks/useSoundEffects';
 
 export const NotificationCenter: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const { playSound } = useSoundEffects();
   const [batteryLevel, setBatteryLevel] = useState(87);
   const [notifications, setNotifications] = useState([
     { id: '1', title: 'Welcome!', message: 'Thanks for visiting my portfolio', time: 'Just now', read: false },
@@ -32,7 +34,10 @@ export const NotificationCenter: React.FC = () => {
       <motion.button
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => {
+          setIsOpen(!isOpen);
+          if (!isOpen) playSound('notification');
+        }}
         className="relative p-2 md:p-2.5 rounded-xl hover:bg-secondary/50 transition-colors duration-300 text-muted-foreground hover:text-foreground"
       >
         <Bell className="w-4 h-4" />
