@@ -193,12 +193,13 @@ export const Window: React.FC<WindowProps> = ({
 
   const handleMaximize = useCallback(() => {
     if (!window) return;
+    playSound('maximize');
     if (window.isMaximized) {
       restoreWindow(id);
     } else {
       maximizeWindow(id);
     }
-  }, [window, restoreWindow, maximizeWindow, id]);
+  }, [window, restoreWindow, maximizeWindow, id, playSound]);
 
   // Early return AFTER all hooks
   if (!window || !window.isOpen || (window.isMinimized && !isMinimizing)) return null;
