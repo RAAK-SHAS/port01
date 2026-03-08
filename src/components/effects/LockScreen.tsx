@@ -41,9 +41,17 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
     });
   };
 
+  const positiveWords = [
+    'yes', 'yeah', 'yep', 'yup', 'sure', 'absolutely', 'definitely', 'certainly',
+    'of course', 'indeed', 'affirmative', 'totally', 'obviously', 'naturally',
+    'right', 'correct', 'ok', 'okay', 'agreed', 'si', 'oui', 'ja', 'da',
+    'haan', 'hai', 'yea', 'aye', 'roger', 'surely', 'gladly', 'positively',
+    'without a doubt', 'for sure', 'why not', 'you bet', 'hell yes', 'hell yeah',
+  ];
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (password.toLowerCase().trim() === 'yes') {
+    if (positiveWords.includes(password.toLowerCase().trim())) {
       setUnlocking(true);
       setError(false);
       playSoundDirect('unlock');
