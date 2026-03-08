@@ -47,8 +47,13 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
       setError(false);
       setTimeout(onUnlock, 1000);
     } else {
+      const newCount = failCount + 1;
+      setFailCount(newCount);
       setError(true);
       setPassword('');
+      if (newCount >= 3) {
+        setShowHint(true);
+      }
       setTimeout(() => setError(false), 1500);
     }
   };
