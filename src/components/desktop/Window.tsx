@@ -2,6 +2,7 @@ import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { Minus, Square, X, Copy } from 'lucide-react';
 import { useWindows, WindowId } from '@/contexts/WindowContext';
 import { cn } from '@/lib/utils';
+import { useSoundEffects } from '@/hooks/useSoundEffects';
 
 interface WindowProps {
   id: WindowId;
@@ -32,6 +33,8 @@ export const Window: React.FC<WindowProps> = ({
     activeWindowId,
   } = useWindows();
 
+  const { playSound } = useSoundEffects();
+
   const window = getWindow(id);
   const windowRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -43,13 +46,16 @@ export const Window: React.FC<WindowProps> = ({
   const [isClosing, setIsClosing] = useState(false);
   const [isMinimizing, setIsMinimizing] = useState(false);
 
-  // Reset animation states when window opens
+  // Reset animation states and play sound when window opens
+  const prevOpenRef = useRef(false);
   useEffect(() => {
-    if (window?.isOpen) {
+    if (window?.isOpen && !prevOpenRef.current) {
       setIsClosing(false);
       setIsMinimizing(false);
+      playSound('open');
     }
-  }, [window?.isOpen]);
+    prevOpenRef.current = !!window?.isOpen;
+  }, [window?.isOpen, playSound]);
 
   const isActive = activeWindowId === id;
 
@@ -174,26 +180,29 @@ export const Window: React.FC<WindowProps> = ({
   }, [isDragging, isResizing, resizeDirection, id, minWidth, minHeight, updateWindowPosition, updateWindowSize, window, maximizeWindow]);
 
   const handleClose = useCallback(() => {
+    playSound('close');
     setIsClosing(true);
     setTimeout(() => closeWindow(id), 250);
-  }, [closeWindow, id]);
+  }, [closeWindow, id, playSound]);
 
   const handleMinimize = useCallback(() => {
+    playSound('minimize');
     setIsMinimizing(true);
     setTimeout(() => {
       minimizeWindow(id);
       setIsMinimizing(false);
     }, 400);
-  }, [minimizeWindow, id]);
+  }, [minimizeWindow, id, playSound]);
 
   const handleMaximize = useCallback(() => {
     if (!window) return;
+    playSound('maximize');
     if (window.isMaximized) {
       restoreWindow(id);
     } else {
       maximizeWindow(id);
     }
-  }, [window, restoreWindow, maximizeWindow, id]);
+  }, [window, restoreWindow, maximizeWindow, id, playSound]);
 
   // Early return AFTER all hooks
   if (!window || !window.isOpen || (window.isMinimized && !isMinimizing)) return null;

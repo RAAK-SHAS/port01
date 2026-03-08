@@ -1,12 +1,20 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
 type Theme = 'dark' | 'light';
+export type CursorStyle = 'default' | 'glow' | 'ring' | 'arrow-glow';
+export type WallpaperType = 'static' | 'gradient-waves' | 'starfield' | 'matrix' | 'particles';
 
 interface ThemeContextType {
   theme: Theme;
   toggleTheme: () => void;
   wallpaper: string;
   setWallpaper: (url: string) => void;
+  soundEnabled: boolean;
+  toggleSound: () => void;
+  cursorStyle: CursorStyle;
+  setCursorStyle: (style: CursorStyle) => void;
+  wallpaperType: WallpaperType;
+  setWallpaperType: (type: WallpaperType) => void;
 }
 
 const wallpapers = [
@@ -21,6 +29,9 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [theme, setTheme] = useState<Theme>('dark');
   const [wallpaper, setWallpaper] = useState(wallpapers[0]);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [cursorStyle, setCursorStyle] = useState<CursorStyle>('default');
+  const [wallpaperType, setWallpaperType] = useState<WallpaperType>('static');
 
   useEffect(() => {
     const root = document.documentElement;
@@ -35,8 +46,18 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     setTheme(prev => prev === 'dark' ? 'light' : 'dark');
   };
 
+  const toggleSound = () => {
+    setSoundEnabled(prev => !prev);
+  };
+
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme, wallpaper, setWallpaper }}>
+    <ThemeContext.Provider value={{
+      theme, toggleTheme,
+      wallpaper, setWallpaper,
+      soundEnabled, toggleSound,
+      cursorStyle, setCursorStyle,
+      wallpaperType, setWallpaperType,
+    }}>
       {children}
     </ThemeContext.Provider>
   );

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Home, FolderOpen, Code2, Mail, User, Settings, Sun, Moon, Zap, Volume2, Search } from 'lucide-react';
+import { Home, FolderOpen, Code2, Mail, User, Settings, Sun, Moon, Zap, Volume2, VolumeX, Search } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useWindows, WindowId } from '@/contexts/WindowContext';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -24,7 +24,7 @@ const apps: TaskbarApp[] = [
 
 export const Taskbar: React.FC = () => {
   const { windows, openWindow, restoreWindow, minimizeWindow, focusWindow } = useWindows();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, soundEnabled, toggleSound } = useTheme();
   const [currentTime, setCurrentTime] = useState(new Date());
   const [hoveredApp, setHoveredApp] = useState<string | null>(null);
   const [startMenuOpen, setStartMenuOpen] = useState(false);
@@ -167,8 +167,16 @@ export const Taskbar: React.FC = () => {
             )}
           </motion.button>
 
+          <motion.button
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+            onClick={toggleSound}
+            className="hidden sm:flex p-2 rounded-xl hover:bg-secondary/50 transition-colors text-muted-foreground hover:text-foreground"
+          >
+            {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+          </motion.button>
+
           <div className="hidden sm:flex items-center gap-2 pl-1">
-            <Volume2 className="w-3.5 h-3.5 text-muted-foreground" />
             <div className="flex flex-col items-end text-xs font-medium cursor-default">
               <span className="text-foreground font-mono">{formatTime(currentTime)}</span>
               <span className="text-muted-foreground text-[10px]">{formatDate(currentTime)}</span>
