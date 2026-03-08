@@ -81,6 +81,11 @@ const sounds: Record<SoundType, () => void> = {
   },
 };
 
+/** Play a sound directly without needing ThemeContext (always plays) */
+export const playSoundDirect = (type: SoundType) => {
+  sounds[type]();
+};
+
 export const useSoundEffects = () => {
   const { soundEnabled } = useTheme();
 
