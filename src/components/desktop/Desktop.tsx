@@ -11,13 +11,13 @@ import { AboutWindow } from '../apps/AboutWindow';
 import { SettingsWindow } from '../apps/SettingsWindow';
 import { ParticleField } from '../effects/ParticleField';
 import { GlowOrbs } from '../effects/GlowOrbs';
+import { DesktopContextMenu } from './ContextMenu';
+import { DesktopIcons } from './DesktopIcons';
 
 export const Desktop: React.FC = () => {
   const { wallpaper } = useTheme();
   
-  // Enable keyboard shortcuts for window management
   useKeyboardShortcuts();
-  // Enable swipe gestures for mobile
   useSwipeGesture();
 
   return (
@@ -27,18 +27,15 @@ export const Desktop: React.FC = () => {
         className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-1000"
         style={{ backgroundImage: `url(${wallpaper})` }}
       >
-        {/* Multi-layer Gradient Overlay */}
         <div className="absolute inset-0 bg-gradient-to-br from-background/60 via-background/30 to-background/70" />
         <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent" />
       </div>
 
-      {/* Ambient Glow Orbs */}
+      {/* Ambient Effects */}
       <GlowOrbs />
-
-      {/* Particle Field Effect */}
       <ParticleField />
 
-      {/* Grid Pattern Overlay */}
+      {/* Grid Pattern */}
       <div 
         className="absolute inset-0 opacity-[0.02] pointer-events-none"
         style={{
@@ -48,9 +45,14 @@ export const Desktop: React.FC = () => {
         }}
       />
 
+      {/* Desktop Icons */}
+      <DesktopIcons />
+
+      {/* Right-Click Context Menu */}
+      <DesktopContextMenu />
+
       {/* Desktop Content Area */}
       <div className="relative w-full h-[calc(100vh-56px)] z-10">
-        {/* Windows */}
         <HomeWindow />
         <ProjectsWindow />
         <SkillsWindow />
