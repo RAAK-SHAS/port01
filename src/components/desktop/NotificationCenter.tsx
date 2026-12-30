@@ -1,18 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bell, Wifi, Battery, BatteryCharging, Volume2, Bluetooth, X, Plane, Monitor, Moon } from 'lucide-react';
+import { Bell, Volume2, X, Moon } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
 import { cn } from '@/lib/utils';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 
 export const NotificationCenter: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, soundEnabled, toggleSound } = useTheme();
   const { playSound } = useSoundEffects();
-  const [batteryLevel, setBatteryLevel] = useState(87);
   const [notifications, setNotifications] = useState([
     { id: '1', title: 'Welcome!', message: 'Thanks for visiting my portfolio', time: 'Just now', read: false },
-    { id: '2', title: 'New Project', message: 'Check out my latest work in Projects', time: '2m ago', read: false },
+    { id: '2', title: 'New Project', message: 'Check out my latest work in Projects', time: 'Just now', read: false },
   ]);
 
   const dismissNotification = (id: string) => {
@@ -20,18 +19,15 @@ export const NotificationCenter: React.FC = () => {
   };
 
   const quickSettings = [
-    { icon: <Wifi className="w-4 h-4" />, label: 'Wi-Fi', active: true },
-    { icon: <Bluetooth className="w-4 h-4" />, label: 'Bluetooth', active: true },
-    { icon: <Plane className="w-4 h-4" />, label: 'Airplane', active: false },
-    { icon: <Moon className="w-4 h-4" />, label: 'Night', active: theme === 'dark', onClick: toggleTheme },
-    { icon: <Monitor className="w-4 h-4" />, label: 'Focus', active: false },
-    { icon: <Volume2 className="w-4 h-4" />, label: 'Sound', active: true },
+    { icon: <Moon className="w-4 h-4" />, label: 'Dark mode', active: theme === 'dark', onClick: toggleTheme },
+    { icon: <Volume2 className="w-4 h-4" />, label: 'Sound', active: soundEnabled, onClick: toggleSound },
   ];
 
   return (
     <>
       {/* Trigger button in taskbar */}
       <motion.button
+        aria-label="Notifications"
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
         onClick={() => {
@@ -113,7 +109,7 @@ export const NotificationCenter: React.FC = () => {
               {/* Quick Settings Grid */}
               <div className="p-4">
                 <h3 className="text-sm font-semibold text-foreground font-display mb-3">Quick Settings</h3>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   {quickSettings.map((setting) => (
                     <motion.button
                       key={setting.label}
@@ -134,20 +130,6 @@ export const NotificationCenter: React.FC = () => {
                 </div>
               </div>
 
-              {/* Battery & System Info */}
-              <div className="px-4 pb-4">
-                <div className="flex items-center justify-between p-3 rounded-xl bg-secondary/20">
-                  <div className="flex items-center gap-2">
-                    <BatteryCharging className="w-4 h-4 text-emerald-500" />
-                    <span className="text-xs text-foreground font-medium">{batteryLevel}%</span>
-                    <span className="text-[10px] text-muted-foreground">Charging</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Wifi className="w-3.5 h-3.5 text-primary" />
-                    <span className="text-[10px] text-muted-foreground">Connected</span>
-                  </div>
-                </div>
-              </div>
             </motion.div>
           </>
         )}

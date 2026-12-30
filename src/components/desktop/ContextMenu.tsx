@@ -61,16 +61,6 @@ export const DesktopContextMenu: React.FC = () => {
 
   const menuItems: (MenuItem & { id: string })[] = [
     {
-      id: 'view',
-      label: 'View',
-      icon: <Layout className="w-4 h-4" />,
-      submenu: [
-        { label: 'Large Icons', action: () => {} },
-        { label: 'Medium Icons', action: () => {} },
-        { label: 'Small Icons', action: () => {} },
-      ],
-    },
-    {
       id: 'refresh',
       label: 'Refresh',
       icon: <RefreshCw className="w-4 h-4" />,

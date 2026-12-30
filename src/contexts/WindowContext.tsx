@@ -20,6 +20,7 @@ interface WindowContextType {
   minimizeWindow: (id: WindowId) => void;
   maximizeWindow: (id: WindowId) => void;
   restoreWindow: (id: WindowId) => void;
+  unmaximizeWindow: (id: WindowId) => void;
   focusWindow: (id: WindowId) => void;
   updateWindowPosition: (id: WindowId, position: { x: number; y: number }) => void;
   updateWindowSize: (id: WindowId, size: { width: number; height: number }) => void;
@@ -144,9 +145,14 @@ export const WindowProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     setHighestZIndex(newZIndex);
     setActiveWindowId(id);
     setWindows(prev => prev.map(w => 
-      w.id === id ? { ...w, isMinimized: false, isMaximized: false, zIndex: newZIndex } : w
+      w.id === id ? { ...w, isMinimized: false, zIndex: newZIndex } : w
     ));
   }, []); // No dependencies - uses ref
+
+  const unmaximizeWindow = useCallback((id: WindowId) => {
+    setWindows(prev => prev.map(w => (w.id === id ? { ...w, isMaximized: false } : w)));
+    focusWindow(id);
+  }, [focusWindow]);
 
   const updateWindowPosition = useCallback((id: WindowId, position: { x: number; y: number }) => {
     setWindows(prev => prev.map(w => 
@@ -169,6 +175,7 @@ export const WindowProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       minimizeWindow,
       maximizeWindow,
       restoreWindow,
+      unmaximizeWindow,
       focusWindow,
       updateWindowPosition,
       updateWindowSize,

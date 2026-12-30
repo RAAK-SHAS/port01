@@ -10,7 +10,7 @@ interface Project {
   id: string;
   title: string;
   description: string;
-  image: string;
+  image?: string;
   tags: string[];
   liveUrl?: string;
   githubUrl?: string;
@@ -21,65 +21,31 @@ interface Project {
 const projects: Project[] = [
   {
     id: '1',
-    title: 'E-Commerce Platform',
-    description: 'A full-stack e-commerce solution with payment integration, inventory management, and real-time analytics.',
-    image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=400&q=80',
-    tags: ['React', 'Node.js', 'MongoDB', 'Stripe'],
-    liveUrl: '#',
-    githubUrl: '#',
-    featured: true,
-    stars: 128,
+    title: 'NexTalk',
+    description: 'Chat application interface.',
+    tags: ['React', 'Vite', 'Supabase'],
+    githubUrl: 'https://github.com/RAAK-SHAS/Nextalkchatapplicationui',
   },
   {
     id: '2',
-    title: 'Task Management App',
-    description: 'Collaborative project management tool with real-time updates, drag-and-drop, and team features.',
-    image: 'https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=400&q=80',
-    tags: ['TypeScript', 'React', 'Firebase', 'Tailwind'],
-    liveUrl: '#',
-    githubUrl: '#',
-    stars: 89,
+    title: 'Pulse Chat',
+    description: 'Web chat app with conversations and calling screens.',
+    tags: ['React', 'TypeScript', 'Supabase'],
+    githubUrl: 'https://github.com/RAAK-SHAS/webChat',
   },
   {
     id: '3',
-    title: 'AI Chat Interface',
-    description: 'Modern chat application powered by AI with natural language processing capabilities.',
-    image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=400&q=80',
-    tags: ['Next.js', 'OpenAI', 'Prisma', 'PostgreSQL'],
-    liveUrl: '#',
-    githubUrl: '#',
-    featured: true,
-    stars: 256,
+    title: 'Ghost Glow',
+    description: 'A small single-page web experiment.',
+    tags: ['HTML'],
+    githubUrl: 'https://github.com/RAAK-SHAS/ghostGlow',
   },
   {
     id: '4',
-    title: 'Portfolio Dashboard',
-    description: 'Investment tracking dashboard with real-time stock data and portfolio analytics.',
-    image: 'https://images.unsplash.com/photo-1642790106117-e829e14a795f?w=400&q=80',
-    tags: ['Vue.js', 'D3.js', 'Express', 'WebSocket'],
-    liveUrl: '#',
-    githubUrl: '#',
-    stars: 67,
-  },
-  {
-    id: '5',
-    title: 'Social Media Analytics',
-    description: 'Comprehensive analytics platform for tracking social media performance across platforms.',
-    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&q=80',
-    tags: ['React', 'Python', 'FastAPI', 'Redis'],
-    liveUrl: '#',
-    githubUrl: '#',
-    stars: 142,
-  },
-  {
-    id: '6',
-    title: 'Music Streaming App',
-    description: 'Spotify-inspired music player with playlist management and audio visualization.',
-    image: 'https://images.unsplash.com/photo-1614680376593-902f74cf0d41?w=400&q=80',
-    tags: ['React Native', 'Node.js', 'AWS', 'GraphQL'],
-    liveUrl: '#',
-    githubUrl: '#',
-    stars: 198,
+    title: 'Portfolio OS',
+    description: 'This desktop-style portfolio.',
+    tags: ['React', 'TypeScript', 'Tailwind'],
+    githubUrl: 'https://github.com/RAAK-SHAS/port01',
   },
 ];
 
@@ -101,7 +67,7 @@ export const ProjectsWindow: React.FC = () => {
     <Window id="projects" title="Projects" icon={<FolderOpen className="w-4 h-4" />} minWidth={300} minHeight={400}>
       <div className="space-y-4 md:space-y-5">
         {/* Search and Filter */}
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div className="flex flex-col gap-3">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
@@ -111,7 +77,7 @@ export const ProjectsWindow: React.FC = () => {
               className="pl-10 bg-secondary/30 border-border/30 focus:border-primary/50 focus:ring-primary/20"
             />
           </div>
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 scrollbar-thin">
+          <div className="flex flex-wrap items-center gap-2">
             <Filter className="w-4 h-4 text-muted-foreground flex-shrink-0" />
             <button
               onClick={() => setSelectedTag(null)}
@@ -124,7 +90,7 @@ export const ProjectsWindow: React.FC = () => {
             >
               All
             </button>
-            {allTags.slice(0, 5).map(tag => (
+            {allTags.map(tag => (
               <button
                 key={tag}
                 onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
@@ -161,19 +127,24 @@ export const ProjectsWindow: React.FC = () => {
               >
                 {/* Image */}
                 <div className="relative h-28 sm:h-36 overflow-hidden">
-                  <img
+                  {project.image && <img
                     src={project.image}
                     alt={project.title}
                     loading="lazy"
                     className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110 group-hover:brightness-110"
-                  />
+                  />}
+                  {!project.image && (
+                    <div className="w-full h-full bg-secondary/40 flex items-center justify-center">
+                      <FolderOpen className="w-10 h-10 text-primary/60" />
+                    </div>
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-card via-card/50 to-transparent" />
                   
                   {/* Overlay on hover */}
                   <motion.div
                     initial={false}
-                    animate={{ opacity: hoveredProject === project.id ? 1 : 0 }}
-                    className="absolute inset-0 bg-primary/10 backdrop-blur-sm flex items-center justify-center gap-3"
+                    animate={{ opacity: 1 }}
+                    className="absolute inset-0 flex items-end justify-end gap-3 p-3"
                   >
                     {project.liveUrl && (
                       <motion.a
@@ -192,6 +163,7 @@ export const ProjectsWindow: React.FC = () => {
                         whileHover={{ scale: 1.15 }}
                         whileTap={{ scale: 0.95 }}
                         href={project.githubUrl}
+                        aria-label={`${project.title} on GitHub`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="p-3 rounded-full bg-secondary text-foreground shadow-lg"

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Mail, Send, User, MessageSquare, CheckCircle, Loader2, MapPin, Phone, Linkedin, Github, Twitter } from 'lucide-react';
+import { Mail, Send, User, MessageSquare, CheckCircle, MapPin, Linkedin, Github, Twitter } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Window } from '../desktop/Window';
+import { profile } from '@/data/profile';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
@@ -22,7 +23,6 @@ const fadeUp = {
 export const ContactWindow: React.FC = () => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -49,14 +49,15 @@ export const ContactWindow: React.FC = () => {
       return;
     }
 
-    setIsSubmitting(true);
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    setIsSubmitting(false);
+    if (!profile.email) {
+      toast({ title: 'Message not sent', description: 'The contact form is not set up yet.', variant: 'destructive' });
+      return;
+    }
+
+    const subject = encodeURIComponent(`Portfolio message from ${formData.name}`);
+    const body = encodeURIComponent(`${formData.message}\n\nReply to: ${formData.email}`);
+    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
     setIsSubmitted(true);
-    toast({
-      title: "Message sent!",
-      description: "Thank you for reaching out. I'll get back to you soon.",
-    });
   };
 
   if (isSubmitted) {
@@ -75,9 +76,9 @@ export const ContactWindow: React.FC = () => {
           >
             <CheckCircle className="w-8 h-8 text-emerald-500" />
           </motion.div>
-          <h3 className="text-xl font-semibold text-foreground font-display">Message Sent!</h3>
+          <h3 className="text-xl font-semibold text-foreground font-display">Almost done</h3>
           <p className="text-muted-foreground text-sm max-w-xs">
-            Thank you for reaching out. I'll review your message and get back to you within 24 hours.
+            Your email app should have opened with the message filled in. Press send there to deliver it.
           </p>
           <Button
             variant="outline"
@@ -86,7 +87,7 @@ export const ContactWindow: React.FC = () => {
               setFormData({ name: '', email: '', message: '' });
             }}
           >
-            Send Another Message
+            Write another message
           </Button>
         </motion.div>
       </Window>
@@ -104,9 +105,8 @@ export const ContactWindow: React.FC = () => {
         {/* Contact Info */}
         <motion.div variants={fadeUp} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {[
-            { icon: <Mail className="w-4 h-4 text-primary" />, text: 'hello@johndoe.dev', href: 'mailto:hello@johndoe.dev' },
-            { icon: <MapPin className="w-4 h-4 text-primary" />, text: 'San Francisco, CA' },
-            { icon: <Phone className="w-4 h-4 text-primary" />, text: 'Available for calls' },
+            ...(profile.email ? [{ icon: <Mail className="w-4 h-4 text-primary" />, text: profile.email }] : []),
+            ...(profile.location ? [{ icon: <MapPin className="w-4 h-4 text-primary" />, text: profile.location }] : []),
           ].map((item, i) => (
             <motion.div
               key={i}
@@ -170,18 +170,9 @@ export const ContactWindow: React.FC = () => {
             {errors.message && <p className="text-xs text-destructive">{errors.message}</p>}
           </div>
 
-          <Button type="submit" className="w-full gap-2 bg-gradient-primary hover:opacity-90 transition-opacity" disabled={isSubmitting}>
-            {isSubmitting ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Sending...
-              </>
-            ) : (
-              <>
-                <Send className="w-4 h-4" />
-                Send Message
-              </>
-            )}
+          <Button type="submit" className="w-full gap-2 bg-gradient-primary hover:opacity-90 transition-opacity">
+            <Send className="w-4 h-4" />
+            Open in email app
           </Button>
         </motion.form>
 
@@ -190,15 +181,18 @@ export const ContactWindow: React.FC = () => {
           <p className="text-xs text-muted-foreground mb-3">Or connect with me on</p>
           <div className="flex gap-3">
             {[
-              { icon: <Linkedin className="w-5 h-5" />, href: '#' },
-              { icon: <Github className="w-5 h-5" />, href: '#' },
-              { icon: <Twitter className="w-5 h-5" />, href: '#' },
-            ].map((social, i) => (
+              { icon: <Linkedin className="w-5 h-5" />, href: profile.linkedin, label: 'LinkedIn' },
+              { icon: <Github className="w-5 h-5" />, href: profile.github, label: 'GitHub' },
+              { icon: <Twitter className="w-5 h-5" />, href: profile.twitter, label: 'Twitter' },
+            ].filter((social) => social.href).map((social, i) => (
               <motion.a
                 key={i}
                 whileHover={{ scale: 1.15, y: -3 }}
                 whileTap={{ scale: 0.95 }}
                 href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={social.label}
                 className="p-2.5 rounded-lg bg-secondary/30 hover:bg-primary/20 hover:text-primary transition-colors text-muted-foreground"
               >
                 {social.icon}

@@ -26,7 +26,7 @@ export const Window: React.FC<WindowProps> = ({
     closeWindow,
     minimizeWindow,
     maximizeWindow,
-    restoreWindow,
+    unmaximizeWindow,
     focusWindow,
     updateWindowPosition,
     updateWindowSize,
@@ -198,11 +198,11 @@ export const Window: React.FC<WindowProps> = ({
     if (!window) return;
     playSound('maximize');
     if (window.isMaximized) {
-      restoreWindow(id);
+      unmaximizeWindow(id);
     } else {
       maximizeWindow(id);
     }
-  }, [window, restoreWindow, maximizeWindow, id, playSound]);
+  }, [window, unmaximizeWindow, maximizeWindow, id, playSound]);
 
   // Early return AFTER all hooks
   if (!window || !window.isOpen || (window.isMinimized && !isMinimizing)) return null;
@@ -217,10 +217,10 @@ export const Window: React.FC<WindowProps> = ({
         zIndex: window.zIndex,
       }
     : {
-        top: window.position.y,
-        left: window.position.x,
-        width: window.size.width,
-        height: window.size.height,
+        top: Math.max(0, Math.min(window.position.y, globalThis.innerHeight - 60 - Math.min(window.size.height, globalThis.innerHeight - 60))),
+        left: Math.max(0, Math.min(window.position.x, globalThis.innerWidth - Math.min(window.size.width, globalThis.innerWidth))),
+        width: Math.min(window.size.width, globalThis.innerWidth),
+        height: Math.min(window.size.height, globalThis.innerHeight - 60),
         zIndex: window.zIndex,
       };
 
@@ -259,12 +259,14 @@ export const Window: React.FC<WindowProps> = ({
         <div className="window-controls flex items-center gap-2.5" onMouseDown={(e) => e.stopPropagation()}>
           <button
             onClick={handleMinimize}
+            aria-label="Minimize"
             className="window-control bg-amber-500 hover:bg-amber-400 flex items-center justify-center group"
           >
             <Minus className="w-2 h-2 text-amber-900 opacity-0 group-hover:opacity-100 transition-opacity" />
           </button>
           <button
             onClick={handleMaximize}
+            aria-label="Maximize"
             className="window-control bg-emerald-500 hover:bg-emerald-400 flex items-center justify-center group"
           >
             {window.isMaximized ? (
@@ -275,6 +277,7 @@ export const Window: React.FC<WindowProps> = ({
           </button>
           <button
             onClick={handleClose}
+            aria-label="Close"
             className="window-control bg-rose-500 hover:bg-rose-400 flex items-center justify-center group"
           >
             <X className="w-2 h-2 text-rose-900 opacity-0 group-hover:opacity-100 transition-opacity" />
