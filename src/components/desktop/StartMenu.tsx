@@ -70,6 +70,10 @@ export const StartMenu: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ 
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   autoFocus
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && filtered[0]) handleOpen(filtered[0].id);
+                    if (e.key === 'Escape') { e.stopPropagation(); onClose(); }
+                  }}
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-secondary/50 border border-border/30 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 transition-colors"
                 />
               </div>

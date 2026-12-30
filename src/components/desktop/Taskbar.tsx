@@ -23,7 +23,7 @@ const apps: TaskbarApp[] = [
 ];
 
 export const Taskbar: React.FC = () => {
-  const { windows, openWindow, restoreWindow, minimizeWindow, focusWindow } = useWindows();
+  const { windows, openWindow, restoreWindow, minimizeWindow, focusWindow, activeWindowId } = useWindows();
   const { theme, toggleTheme, soundEnabled, toggleSound } = useTheme();
   const [currentTime, setCurrentTime] = useState(new Date());
   const [hoveredApp, setHoveredApp] = useState<string | null>(null);
@@ -37,7 +37,7 @@ export const Taskbar: React.FC = () => {
   // Keyboard shortcut for start menu
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Meta' || (e.ctrlKey && e.key === ' ')) {
+      if (e.ctrlKey && e.key === ' ') {
         e.preventDefault();
         setStartMenuOpen(prev => !prev);
       }
@@ -52,6 +52,8 @@ export const Taskbar: React.FC = () => {
       openWindow(id);
     } else if (window.isMinimized) {
       restoreWindow(id);
+    } else if (activeWindowId !== id) {
+      focusWindow(id);
     } else {
       minimizeWindow(id);
     }
@@ -108,6 +110,7 @@ export const Taskbar: React.FC = () => {
             return (
               <div key={app.id} className="relative">
                 <motion.button
+                  aria-label={app.label}
                   onClick={() => handleAppClick(app.id)}
                   onHoverStart={() => setHoveredApp(app.id)}
                   onHoverEnd={() => setHoveredApp(null)}
@@ -158,6 +161,7 @@ export const Taskbar: React.FC = () => {
             whileHover={{ scale: 1.1, rotate: theme === 'dark' ? 180 : 0 }}
             whileTap={{ scale: 0.9 }}
             onClick={toggleTheme}
+            aria-label="Toggle theme"
             className="p-2 md:p-2.5 rounded-xl hover:bg-secondary/50 transition-colors duration-300 text-muted-foreground hover:text-foreground"
           >
             {theme === 'dark' ? (
@@ -171,6 +175,7 @@ export const Taskbar: React.FC = () => {
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             onClick={toggleSound}
+            aria-label="Toggle sound"
             className="hidden sm:flex p-2 rounded-xl hover:bg-secondary/50 transition-colors text-muted-foreground hover:text-foreground"
           >
             {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}

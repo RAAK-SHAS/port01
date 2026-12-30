@@ -26,12 +26,32 @@ const wallpapers = [
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+// Remember the visitor's settings between visits
+function useStored<T>(key: string, initial: T) {
+  const [value, setValue] = useState<T>(() => {
+    try {
+      const saved = localStorage.getItem(key);
+      return saved === null ? initial : (JSON.parse(saved) as T);
+    } catch {
+      return initial;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // storage unavailable: settings last for this visit only
+    }
+  }, [key, value]);
+  return [value, setValue] as const;
+}
+
 export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [theme, setTheme] = useState<Theme>('dark');
-  const [wallpaper, setWallpaper] = useState(wallpapers[0]);
-  const [soundEnabled, setSoundEnabled] = useState(true);
-  const [cursorStyle, setCursorStyle] = useState<CursorStyle>('default');
-  const [wallpaperType, setWallpaperType] = useState<WallpaperType>('static');
+  const [theme, setTheme] = useStored<Theme>('theme', 'dark');
+  const [wallpaper, setWallpaper] = useStored('wallpaper', wallpapers[0]);
+  const [soundEnabled, setSoundEnabled] = useStored('soundEnabled', true);
+  const [cursorStyle, setCursorStyle] = useStored<CursorStyle>('cursorStyle', 'default');
+  const [wallpaperType, setWallpaperType] = useStored<WallpaperType>('wallpaperType', 'static');
 
   useEffect(() => {
     const root = document.documentElement;

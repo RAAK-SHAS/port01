@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Home, Sparkles, ArrowRight, Zap, Code2, Rocket, Heart } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Window } from '../desktop/Window';
+import { profile } from '@/data/profile';
 import { useWindows } from '@/contexts/WindowContext';
 import { Button } from '@/components/ui/button';
 import { AnimatedLogo } from '../effects/AnimatedLogo';
@@ -47,7 +48,7 @@ export const HomeWindow: React.FC = () => {
         variants={stagger}
         initial="hidden"
         animate="show"
-        className="flex flex-col items-center justify-center h-full text-center space-y-4 sm:space-y-6 md:space-y-8 px-4"
+        className="flex flex-col items-center justify-center min-h-full text-center gap-4 px-4 py-6"
       >
         {/* Animated HEMANT Logo */}
         <motion.div variants={fadeUp} className="relative animate-float">
@@ -67,7 +68,7 @@ export const HomeWindow: React.FC = () => {
             <span className={`text-primary ${showCursor ? 'opacity-100' : 'opacity-0'}`}>|</span>
           </h1>
           <p className="text-sm sm:text-base md:text-lg text-primary font-medium tracking-wide">
-            Full Stack Developer & UI/UX Designer
+            {profile.role}
           </p>
         </motion.div>
 

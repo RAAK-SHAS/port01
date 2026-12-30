@@ -2,57 +2,9 @@ import React from 'react';
 import { User, Download, Briefcase, GraduationCap, Award, MapPin, Calendar, ExternalLink } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Window } from '../desktop/Window';
+import { profile, timeline, certifications } from '@/data/profile';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-
-interface TimelineItem {
-  id: string;
-  type: 'work' | 'education' | 'award';
-  title: string;
-  organization: string;
-  location: string;
-  period: string;
-  description: string;
-}
-
-const timeline: TimelineItem[] = [
-  {
-    id: '1',
-    type: 'work',
-    title: 'Senior Full Stack Developer',
-    organization: 'Tech Innovators Inc.',
-    location: 'San Francisco, CA',
-    period: '2022 - Present',
-    description: 'Leading development of enterprise applications, mentoring junior developers, and architecting scalable solutions.',
-  },
-  {
-    id: '2',
-    type: 'work',
-    title: 'Full Stack Developer',
-    organization: 'Digital Solutions Co.',
-    location: 'Austin, TX',
-    period: '2020 - 2022',
-    description: 'Built and maintained multiple client projects using React, Node.js, and AWS services.',
-  },
-  {
-    id: '3',
-    type: 'education',
-    title: 'B.S. Computer Science',
-    organization: 'University of Technology',
-    location: 'Boston, MA',
-    period: '2016 - 2020',
-    description: 'Graduated with honors. Focus on software engineering and distributed systems.',
-  },
-  {
-    id: '4',
-    type: 'award',
-    title: 'Best Innovation Award',
-    organization: 'TechCon 2023',
-    location: 'Virtual',
-    period: '2023',
-    description: 'Recognized for developing an AI-powered accessibility tool.',
-  },
-];
 
 const getIcon = (type: string) => {
   switch (type) {
@@ -89,32 +41,34 @@ export const AboutWindow: React.FC = () => {
               className="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-primary via-primary/80 to-accent p-1 shadow-glow"
             >
               <div className="w-full h-full rounded-xl bg-card flex items-center justify-center">
-                <span className="text-2xl sm:text-4xl font-bold text-primary font-display">H</span>
+                <span className="text-2xl sm:text-4xl font-bold text-primary font-display">{profile.name[0]}</span>
               </div>
             </motion.div>
           </div>
           <div className="flex-1 space-y-3">
             <div>
-              <h2 className="text-xl font-bold text-foreground font-display">Hemant</h2>
-              <p className="text-primary font-medium">Senior Full Stack Developer</p>
+              <h2 className="text-xl font-bold text-foreground font-display">{profile.name}</h2>
+              <p className="text-primary font-medium">{profile.role}</p>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Passionate developer with 5+ years of experience building web applications. 
-              I specialize in creating scalable, user-friendly solutions using modern technologies. 
-              When I'm not coding, you'll find me exploring new tech, contributing to open source, 
-              or enjoying outdoor adventures.
+              I build web apps with React and TypeScript. Have a look through the Projects window
+              to see what I have been working on.
             </p>
             <div className="flex flex-wrap gap-2 pt-2">
-              <Button variant="default" size="sm" className="gap-2 bg-gradient-primary hover:opacity-90">
-                <Download className="w-4 h-4" />
-                Download Resume
-              </Button>
+              {profile.resumeUrl && (
+                <Button asChild size="sm" className="gap-2 bg-gradient-primary hover:opacity-90">
+                  <a href={profile.resumeUrl} download>
+                    <Download className="w-4 h-4" />
+                    Download Resume
+                  </a>
+                </Button>
+              )}
             </div>
           </div>
         </motion.div>
 
         {/* Timeline */}
-        <div className="space-y-4">
+        {timeline.length > 0 && <div className="space-y-4">
           <h3 className="text-lg font-semibold text-foreground font-display">Experience & Education</h3>
           <div className="relative space-y-4 pl-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-px before:bg-gradient-to-b before:from-primary/50 before:to-transparent">
             {timeline.map((item, index) => (
@@ -159,18 +113,13 @@ export const AboutWindow: React.FC = () => {
               </motion.div>
             ))}
           </div>
-        </div>
+        </div>}
 
         {/* Certifications */}
-        <div className="space-y-3">
+        {certifications.length > 0 && <div className="space-y-3">
           <h3 className="text-lg font-semibold text-foreground font-display">Certifications</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {[
-              { name: 'AWS Solutions Architect', color: 'from-amber-500 to-orange-500' },
-              { name: 'Google Cloud Professional', color: 'from-blue-500 to-cyan-500' },
-              { name: 'Meta React Developer', color: 'from-blue-600 to-indigo-500' },
-              { name: 'MongoDB Developer', color: 'from-emerald-500 to-green-500' },
-            ].map((cert, i) => (
+            {certifications.map((cert, i) => (
               <motion.div
                 key={cert.name}
                 initial={{ opacity: 0, scale: 0.9 }}
@@ -186,7 +135,7 @@ export const AboutWindow: React.FC = () => {
               </motion.div>
             ))}
           </div>
-        </div>
+        </div>}
       </div>
     </Window>
   );

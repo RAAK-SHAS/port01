@@ -29,6 +29,15 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
     }
   }, [showInput]);
 
+  // Keyboard users can open the password box too
+  useEffect(() => {
+    const open = (e: KeyboardEvent) => {
+      if (e.key === 'Enter') setShowInput(true);
+    };
+    window.addEventListener('keydown', open);
+    return () => window.removeEventListener('keydown', open);
+  }, []);
+
   const formatTime = (date: Date) => {
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
   };
@@ -243,6 +252,14 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
                     )}
                   </AnimatePresence>
                 </form>
+
+                <button
+                  type="button"
+                  onClick={() => { setUnlocking(true); setTimeout(onUnlock, 600); }}
+                  className="text-sm text-primary underline underline-offset-4"
+                >
+                  Skip to portfolio
+                </button>
 
                 {/* Hint button */}
                 <button

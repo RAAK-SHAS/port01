@@ -33,6 +33,9 @@ export const useKeyboardShortcuts = () => {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Do not act while someone is typing (Escape would throw away a half-written message)
+      if ((e.target as HTMLElement).closest?.('input, textarea')) return;
+
       // Alt+Tab - Cycle through windows
       if (e.altKey && e.key === 'Tab') {
         e.preventDefault();
